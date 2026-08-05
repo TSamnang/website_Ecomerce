@@ -1,0 +1,258 @@
+{% extends 'admin/master.html' %}
+
+{% block title %}Dashboard — TechNova Admin{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+
+{# ── Compute dashboard data inside the template ── #}
+{% set total_revenue   = products | selectattr('stock', 'lt', 30) | map(attribute='price') | list | sum %}
+{% set total_orders    = 52 %}
+{% set total_products  = products | length %}
+{% set total_customers = 284 %}
+{% set top_products    = products | sort(attribute='price', reverse=True) | list | slice(1) | first %}
+
+<!-- ========== STAT CARDS ========== -->
+<div class="row g-3 mb-4">
+
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card neon">
+      <div class="stat-icon neon"><i class="fa fa-dollar-sign"></i></div>
+      <div class="stat-body">
+        <div class="stat-label">Total Revenue</div>
+        <div class="stat-value">${{ "%.0f"|format(total_revenue) }}</div>
+        <div class="stat-change up"><i class="fa fa-arrow-up"></i> +12.4% this month</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card accent">
+      <div class="stat-icon accent"><i class="fa fa-shopping-bag"></i></div>
+      <div class="stat-body">
+        <div class="stat-label">Total Orders</div>
+        <div class="stat-value">{{ total_orders }}</div>
+        <div class="stat-change up"><i class="fa fa-arrow-up"></i> +5 today</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card success">
+      <div class="stat-icon success"><i class="fa fa-box-open"></i></div>
+      <div class="stat-body">
+        <div class="stat-label">Products</div>
+        <div class="stat-value">{{ total_products }}</div>
+        <div class="stat-change up"><i class="fa fa-check"></i> All in stock</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card warning">
+      <div class="stat-icon warning"><i class="fa fa-users"></i></div>
+      <div class="stat-body">
+        <div class="stat-label">Customers</div>
+        <div class="stat-value">{{ total_customers }}</div>
+        <div class="stat-change up"><i class="fa fa-arrow-up"></i> +24 this week</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+
+<!-- ========== CHARTS ROW ========== -->
+<div class="row g-3 mb-4">
+
+  <!-- Sales Chart -->
+  <div class="col-lg-8">
+    <div class="section-card h-100">
+      <div class="section-card-header">
+        <div class="section-card-title"><i class="fa fa-chart-bar text-neon me-2"></i>Sales Overview</div>
+        <select class="admin-select" style="font-size:0.72rem;">
+          <option>This Week</option>
+          <option>This Month</option>
+          <option>This Year</option>
+        </select>
+      </div>
+      <div class="section-card-body">
+        <div class="d-flex justify-content-between mb-2" style="padding:0 1rem;">
+          <span style="font-family:var(--font-mono);font-size:0.6rem;color:var(--text-600);">Mon</span>
+          <span style="font-family:var(--font-mono);font-size:0.6rem;color:var(--text-600);">Tue</span>
+          <span style="font-family:var(--font-mono);font-size:0.6rem;color:var(--text-600);">Wed</span>
+          <span style="font-family:var(--font-mono);font-size:0.6rem;color:var(--text-600);">Thu</span>
+          <span style="font-family:var(--font-mono);font-size:0.6rem;color:var(--text-600);">Fri</span>
+          <span style="font-family:var(--font-mono);font-size:0.6rem;color:var(--text-600);">Sat</span>
+          <span style="font-family:var(--font-mono);font-size:0.6rem;color:var(--text-600);">Sun</span>
+        </div>
+        <div class="fake-bars">
+          <div class="fake-bar" style="height:65%;"></div>
+          <div class="fake-bar" style="height:80%;"></div>
+          <div class="fake-bar accent" style="height:55%;"></div>
+          <div class="fake-bar" style="height:90%;"></div>
+          <div class="fake-bar" style="height:70%;"></div>
+          <div class="fake-bar accent" style="height:40%;"></div>
+          <div class="fake-bar" style="height:75%;"></div>
+        </div>
+        <div class="d-flex gap-3 mt-3" style="padding:0 1rem;">
+          <span style="font-family:var(--font-mono);font-size:0.62rem;color:var(--text-600);">
+            <span
+              style="display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--neon);margin-right:4px;"></span>Revenue
+          </span>
+          <span style="font-family:var(--font-mono);font-size:0.62rem;color:var(--text-600);">
+            <span
+              style="display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--accent);margin-right:4px;"></span>Orders
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Category Breakdown -->
+  <div class="col-lg-4">
+    <div class="section-card h-100">
+      <div class="section-card-header">
+        <div class="section-card-title"><i class="fa fa-chart-pie text-neon me-2"></i>By Category</div>
+      </div>
+      <div class="section-card-body">
+        {% set categories = [
+        ('Laptop', 5, 'neon', 75),
+        ('Monitor', 3, 'accent', 45),
+        ('Storage', 3, 'success', 50),
+        ('RAM', 2, 'warning', 30),
+        ('Mouse', 2, 'neon', 25),
+        ('Keyboard', 2, 'accent', 25),
+        ('Networking', 1, 'success', 15),
+        ('Printer', 2, 'warning', 20)
+        ] %}
+        {% for cat, count, color, pct in categories %}
+        <div class="mb-3">
+          <div class="d-flex justify-content-between align-items-center">
+            <span style="font-size:0.78rem;font-weight:600;color:var(--text-200);">{{ cat }}</span>
+            <span class="badge-pill {{ color }}">{{ count }} items</span>
+          </div>
+          <div class="progress-admin">
+            <div class="progress-admin-fill {{ color }}" style="width:{{ pct }}%;"></div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+</div>
+
+
+<!-- ========== TABLES ROW ========== -->
+<div class="row g-3 mb-4">
+
+  <!-- Recent Orders -->
+  <div class="col-lg-6">
+    <div class="section-card">
+      <div class="section-card-header">
+        <div class="section-card-title"><i class="fa fa-clock text-neon me-2"></i>Recent Orders</div>
+        <a href="{{ url_for('admin_orders') }}" class="btn-admin outline sm">View All</a>
+      </div>
+      <div class="section-card-body">
+        <div class="order-row">
+          <div class="order-avatar">SK</div>
+          <div class="order-info">
+            <div class="order-name">Sopheak Kim</div>
+            <div class="order-id">#ORD-001 · Dell Inspiron 15</div>
+          </div>
+          <span class="badge-pill success"><span class="badge-dot"></span>Completed</span>
+          <div class="order-amount">$699</div>
+        </div>
+        <div class="order-row">
+          <div class="order-avatar"
+            style="background:var(--accent-dim);border-color:rgba(255,107,107,0.2);color:var(--accent);">RP</div>
+          <div class="order-info">
+            <div class="order-name">Ratha Pov</div>
+            <div class="order-id">#ORD-002 · LG UltraGear 27"</div>
+          </div>
+          <span class="badge-pill warning"><span class="badge-dot"></span>Pending</span>
+          <div class="order-amount">$299</div>
+        </div>
+        <div class="order-row">
+          <div class="order-avatar"
+            style="background:var(--success-dim);border-color:rgba(0,200,150,0.2);color:var(--success);">DN</div>
+          <div class="order-info">
+            <div class="order-name">Dara Nou</div>
+            <div class="order-id">#ORD-003 · Samsung 980 Pro SSD</div>
+          </div>
+          <span class="badge-pill success"><span class="badge-dot"></span>Completed</span>
+          <div class="order-amount">$129</div>
+        </div>
+        <div class="order-row">
+          <div class="order-avatar"
+            style="background:var(--warning-dim);border-color:rgba(245,166,35,0.2);color:var(--warning);">VL</div>
+          <div class="order-info">
+            <div class="order-name">Visal Lim</div>
+            <div class="order-id">#ORD-004 · HP Pavilion 14</div>
+          </div>
+          <span class="badge-pill danger"><span class="badge-dot"></span>Cancelled</span>
+          <div class="order-amount">$749</div>
+        </div>
+        <div class="order-row">
+          <div class="order-avatar">CS</div>
+          <div class="order-info">
+            <div class="order-name">Chanda Sok</div>
+            <div class="order-id">#ORD-005 · Corsair 16GB RAM</div>
+          </div>
+          <span class="badge-pill success"><span class="badge-dot"></span>Completed</span>
+          <div class="order-amount">$79</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Products -->
+  <div class="col-lg-6">
+    <div class="section-card">
+      <div class="section-card-header">
+        <div class="section-card-title"><i class="fa fa-fire text-accent me-2"></i>Top Products</div>
+        <a href="{{ url_for('admin_products') }}" class="btn-admin outline sm">Manage</a>
+      </div>
+      <div class="section-card-body">
+        {% for product in top_products %}
+        <div class="top-product-row">
+          <img src="{{ product.image }}" alt="{{ product.name }}" class="top-product-img">
+          <div class="top-product-info">
+            <div class="top-product-name">{{ product.name }}</div>
+            <div class="top-product-cat">{{ product.category }} · Stock: {{ product.stock }}</div>
+          </div>
+          <div class="top-product-price">${{ product.price }}</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+</div>
+
+
+<!-- ========== QUICK ACTIONS ========== -->
+<div class="section-card mb-4">
+  <div class="section-card-header">
+    <div class="section-card-title"><i class="fa fa-bolt text-warning-admin me-2"></i>Quick Actions</div>
+  </div>
+  <div class="section-card-body">
+    <div class="d-flex gap-3 flex-wrap">
+      <a href="{{ url_for('admin_products') }}" class="btn-admin primary">
+        <i class="fa fa-plus"></i> Add Product
+      </a>
+      <a href="{{ url_for('admin_orders') }}" class="btn-admin outline">
+        <i class="fa fa-eye"></i> View Orders
+      </a>
+      <a href="{{ url_for('admin_customers') }}" class="btn-admin outline">
+        <i class="fa fa-user-plus"></i> Manage Customers
+      </a>
+      <a href="{{ url_for('homepage') }}" class="btn-admin outline" target="_blank">
+        <i class="fa fa-store"></i> Open Store
+      </a>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

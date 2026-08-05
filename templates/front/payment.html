@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <title>Payment — TechNova Store</title>
+  {% include 'front/share/header.html' %}
+  <link rel="stylesheet" href="/static/style/payment.css">
+</head>
+
+<body>
+  {% include 'front/share/navbar.html' %}
+
+  <main class="container">
+    <div class="payment-wrapper">
+      <h1 class="payment-title">Scan to Pay</h1>
+      <p class="payment-sub">Complete your transaction securely using QR payment</p>
+
+      <div class="qr-card">
+        <img class="qr-code-img" src="/static/images/KHQR.jpg" alt="KHQR Scan to Pay">
+
+        {% if total %}
+        <div class="payment-amount">${{ "%.2f"|format(total) }}</div>
+        {% else %}
+        <div class="payment-amount">$0.00</div>
+        {% endif %}
+      </div>
+
+      <div class="payment-instructions">
+        <p>Please scan the QR code above with your mobile banking app or e-wallet.</p>
+        <p>Once you complete the transfer, click <strong>Confirm Payment</strong> below to finish your order.</p>
+      </div>
+
+      <div class="payment-actions">
+        <a href="{{url_for('complete_order')}}" class="btn-confirm">Confirm Payment</a>
+        <a href="{{url_for('checkout')}}" class="btn-cancel">Cancel & Go Back</a>
+      </div>
+
+      <div class="secure-badge">
+        <i class="fas fa-shield-alt" style="color: var(--neon); font-size: 0.95rem;"></i>
+        Secure 256-bit SSL encrypted connection
+      </div>
+    </div>
+  </main>
+
+  {% include 'front/share/footer.html' %}
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

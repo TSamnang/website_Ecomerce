@@ -1,0 +1,48 @@
+<!-- Overlay for mobile -->
+<div class="admin-sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<aside class="admin-sidebar" id="adminSidebar">
+
+  <!-- Brand -->
+  <div class="sidebar-brand">
+    <div class="sidebar-brand-icon">
+      <i class="fa fa-bolt"></i>
+    </div>
+    <div>
+      <div class="sidebar-brand-name">TechNova</div>
+      <div class="sidebar-brand-sub">Admin Panel</div>
+    </div>
+  </div>
+
+  <!-- Navigation -->
+  <nav class="sidebar-nav">
+
+    <div class="sidebar-section-label">Main</div>
+
+    <a href="{{ url_for('admin_dashboard') }}" class="sidebar-nav-link {{ 'active' if module == 'dashboard' }}">
+      <i class="fa fa-th-large"></i>
+      Dashboard
+    </a>
+
+    <div class="sidebar-section-label">People</div>
+
+    <a href="{{ url_for('admin_customers') }}" class="sidebar-nav-link {{ 'active' if module == 'customers' }}">
+      <i class="fa fa-users"></i>
+      User
+    </a>
+
+
+  </nav>
+
+  <!-- User Footer -->
+  <div class="sidebar-footer">
+    <div class="sidebar-user">
+      <div class="sidebar-user-avatar">AD</div>
+      <div>
+        <div class="sidebar-user-name">Admin</div>
+        <div class="sidebar-user-role">Super Admin</div>
+      </div>
+    </div>
+  </div>
+
+</aside>

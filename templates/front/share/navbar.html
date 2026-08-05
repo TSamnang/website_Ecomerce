@@ -1,0 +1,26 @@
+<nav class="navbar navbar-technova navbar-expand-lg">
+  <div class="container">
+    <a class="navbar-brand" href="/">TECH<span>NOVA</span></a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMain">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMain">
+      <ul class="navbar-nav mx-auto gap-1">
+        <li class="nav-item"><a class="nav-link{% if request.path in ['/', '/homepage'] %} active{% endif %}"
+            href="/">Home</a></li>
+        <li class="nav-item"><a class="nav-link{% if request.path == '/products' %} active{% endif %}"
+            href="{{url_for('products')}}">Products</a></li>
+        <li class="nav-item"><a class="nav-link{% if request.path == '/about-us' %} active{% endif %}"
+            href="{{url_for('about_us')}}">About Us</a></li>
+        <li class="nav-item"><a class="nav-link{% if request.path == '/contact' %} active{% endif %}"
+            href="{{url_for('contact')}}">Contact</a></li>
+      </ul>
+      <div class="d-flex align-items-center gap-2 mt-3 mt-lg-0">
+        <a href="{{url_for('login')}}" class="navbar-icon-btn" title="Account"><i class="fa fa-user"></i></a>
+        <a href="{{url_for('cart')}}" class="navbar-icon-btn" title="Cart">
+          <i class="fa fa-shopping-cart"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+</nav>

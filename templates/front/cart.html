@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <title>Shopping Cart — TechNova Store</title>
+  {% include 'front/share/header.html' %}
+</head>
+
+<body>
+  {% include 'front/share/navbar.html' %}
+
+  <!-- Cart Hero Banner -->
+  <section class="cart-hero">
+    <div class="cart-hero-overlay"></div>
+    <div class="cart-hero-bg"></div>
+    <div class="container cart-hero-content">
+      <div class="cart-hero-left">
+        <div class="cart-hero-eyebrow">Shopping Cart</div>
+        <h1 class="cart-hero-title">Review your electronics<br>before checkout.</h1>
+        <p class="cart-hero-sub">Confirm quantities, apply a coupon, and continue to QR payment checkout.</p>
+      </div>
+      <div class="cart-hero-steps">
+        <a href="{{url_for('cart')}}" class="cart-step active">Cart</a>
+        <a href="{{url_for('checkout')}}" class="cart-step">Checkout</a>
+        <a href="{{url_for('payment')}}" class="cart-step">Payment</a>
+      </div>
+    </div>
+  </section>
+
+
+
+
+
+
+  <main class="container">
+    <h1 class="page-title">Shopping Cart</h1>
+
+    <div class="cart-container">
+      <div class="cart-items">
+
+        {% for item in cart_list %}
+
+        <div class="cart-item">
+          <div class="item-image"><img src="{{ item.image }}" alt="{{ item.name }}"
+              style="width: 100%; height: 100%; object-fit: contain; padding: 0.5rem;"></div>
+          <div class="item-details">
+            <div class="item-name">{{ item.name }}</div>
+            <div class="item-price">${{ item.price }}</div>
+            <div style="font-size: 0.85rem; color: var(--text-400);">{{ item.description }}</div>
+          </div>
+
+          <div class="item-total">
+            <div class="item-total-label">Total</div>
+            <div class="item-total-value">${{ "%.2f"|format(item.price * item.qty) }}</div>
+          </div>
+
+          <div class="item-actions">
+            <div class="qty-stepper">
+              <a href="/update-qty/{{ item.id }}/decrease" class="qty-btn" style="text-decoration: none;">−</a>
+              <span class="qty-count">{{ item.qty }}</span>
+              <a href="/update-qty/{{ item.id }}/increase" class="qty-btn" style="text-decoration: none;">+</a>
+            </div>
+            <a href="/remove-from-cart/{{ item.id }}" class="btn-remove" style="text-decoration: none;"><i class="fas fa-trash"></i></a>
+          </div>
+        </div>
+
+        {% endfor %}
+      </div>
+
+      <!-- Cart Hero Banner -->
+
+
+
+
+
+      <div class="cart-summary">
+        <h3 class="mb-3" style="color: var(--text-100); font-family: var(--font-display);">Order Summary</h3>
+        <div class="summary-row">
+          <span>Subtotal:</span>
+          <span id="summary-subtotal">${{ "%.2f"|format(subtotal) }}</span>
+        </div>
+        <div class="summary-row">
+          <span>Shipping:</span>
+          <span>Free</span>
+        </div>
+        <div class="summary-row">
+          <span>Tax:</span>
+          <span id="summary-tax">${{ "%.2f"|format(tax) }}</span>
+        </div>
+        <div class="summary-total">
+          <span>Total:</span>
+          <span id="summary-total">${{ "%.2f"|format(total) }}</span>
+        </div>
+        <a href="{{url_for('checkout')}}" class="btn-checkout" style="display: block; text-align: center; text-decoration: none;">Proceed to Checkout</a>
+        <a href="{{url_for('products')}}" class="btn-continue" style="display: block; text-align: center; text-decoration: none;">Continue Shopping</a>
+      </div>
+    </div>
+  </main>
+
+  {% include 'front/share/footer.html' %}
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

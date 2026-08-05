@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <title>{{ product.name }} — TechNova Store</title>
+  {% include 'front/share/header.html' %}
+  <link rel="stylesheet" href="/static/style/product_detail.css">
+</head>
+
+<body>
+  {% include 'front/share/navbar.html' %}
+
+  <div class="container">
+
+    <!-- Breadcrumb -->
+    <nav class="pd-breadcrumb">
+      <a href="{{url_for('homepage')}}">Home</a>
+      <span class="sep">/</span>
+      <span class="current">{{ product.name }}</span>
+    </nav>
+
+    <!-- ════════ MAIN DETAIL LAYOUT ════════ -->
+    <div class="pd-layout">
+
+      <!-- ── LEFT: Image ── -->
+      <div class="pd-image-panel">
+        <div class="pd-image-wrap">
+          <span class="pd-image-badge">
+            <i class="fa fa-tag"></i> {{ product.category }}
+          </span>
+          <img src="{{ product.image }}" alt="{{ product.name }}">
+        </div>
+      </div>
+
+      <!-- ── RIGHT: Info ── -->
+      <div class="pd-info">
+
+        <div class="pd-category">
+          <i class="fa fa-microchip"></i> {{ product.category }}
+        </div>
+
+        <h1 class="pd-title">{{ product.name }}</h1>
+
+        <!-- Price + Stock -->
+        <div class="pd-price-block">
+          <span class="pd-price">${{ product.price }}</span>
+          {% if product.stock > 5 %}
+          <span class="pd-stock in-stock"><span class="dot"></span> In Stock ({{ product.stock }})</span>
+          {% elif product.stock > 0 %}
+          <span class="pd-stock low-stock"><span class="dot"></span> Low Stock ({{ product.stock }} left)</span>
+          {% else %}
+          <span class="pd-stock out-stock"><span class="dot"></span> Out of Stock</span>
+          {% endif %}
+        </div>
+
+        <hr class="pd-divider">
+
+        <!-- Description -->
+        <div class="pd-desc-label">About this product</div>
+        <p class="pd-description">{{ product.description if product.description else 'No description available.' }}</p>
+
+        <!-- Quick spec chips -->
+        <div class="pd-specs-row">
+          <span class="pd-spec-chip"><i class="fa fa-tag"></i> {{ product.category }}</span>
+          <span class="pd-spec-chip"><i class="fa fa-box"></i> Stock: {{ product.stock }}</span>
+          <span class="pd-spec-chip"><i class="fa fa-id-badge"></i> ID: #{{ product.id }}</span>
+        </div>
+
+        <hr class="pd-divider">
+
+        <!-- Quantity stepper -->
+        {% if product.stock > 0 %}
+        <div class="pd-qty-row">
+          <span class="pd-qty-label">Quantity</span>
+          <div class="pd-qty-stepper">
+            <a href="{{ url_for('product_detail_qty', product_id=product.id, action='decrease') }}?qty={{ qty }}">−</a>
+            <input type="number" value="{{ qty }}" min="1" max="{{ product.stock }}" readonly>
+            <a href="{{ url_for('product_detail_qty', product_id=product.id, action='increase') }}?qty={{ qty }}">+</a>
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- Action buttons -->
+        <div class="pd-actions">
+          {% if product.stock > 0 %}
+          <a href="{{ url_for('cart', product_id=product.id) }}&qty={{ qty }}" id="add-to-cart-btn" class="pd-btn-cart">
+            <i class="fa fa-shopping-cart"></i> Add to Cart
+          </a>
+          {% else %}
+          <button class="pd-btn-cart" disabled
+            style="opacity: 0.5; cursor: not-allowed; box-shadow: none; filter: none;">
+            <i class="fa fa-shopping-cart"></i> Out of Stock
+          </button>
+          {% endif %}
+          <a href="{{url_for('products')}}" class="pd-btn-back">
+            <i class="fa fa-arrow-left"></i> Back
+          </a>
+        </div>
+
+        <!-- Guarantee strip -->
+        <div class="pd-guarantee">
+          <div class="pd-guarantee-item">
+            <i class="fa fa-shield-alt"></i> 1-Year Warranty
+          </div>
+          <div class="pd-guarantee-item">
+            <i class="fa fa-truck"></i> Free Shipping
+          </div>
+          <div class="pd-guarantee-item">
+            <i class="fa fa-undo"></i> 30-Day Returns
+          </div>
+          <div class="pd-guarantee-item">
+            <i class="fa fa-lock"></i> Secure Payment
+          </div>
+        </div>
+
+      </div><!-- /pd-info -->
+    </div><!-- /pd-layout -->
+
+    <!-- ════════ RELATED PRODUCTS ════════ -->
+    <div class="pd-related">
+      <div class="pd-related-title">
+        <i class="fa fa-th-large" style="color:var(--neon);"></i> Related Category
+      </div>
+      <div class="product-grid">
+        {% for product in related_products %}
+        <div class="product-card">
+          <div class="product-img">
+            <img src="{{ product.image }}" alt="{{ product.name }}">
+          </div>
+          <div class="product-info">
+            <div class="product-name">{{ product.name }}</div>
+            <div class="product-specs">{{ product.category }}</div>
+            <div class="product-price">${{ product.price }}</div>
+            <a href="{{ url_for('product_detail', product_id=product.id) }}" class="btn btn-primary btn-sm">
+              <i class="fa fa-eye"></i> View Product
+            </a>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+  </div><!-- /container -->
+
+  {% include 'front/share/footer.html' %}
+
+</body>
+
+</html>

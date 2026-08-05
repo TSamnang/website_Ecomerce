@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <title>Checkout — TechNova Store</title>
+  {% include 'front/share/header.html' %}
+  <link rel="stylesheet" href="/static/style/checkout.css">
+</head>
+
+<body>
+  {% include 'front/share/navbar.html' %}
+
+  <main class="container">
+    <h1 class="page-title">Checkout</h1>
+
+    <div class="checkout-container">
+      <form id="checkout-form" class="checkout-section" action="{{url_for('payment')}}" method="POST">
+        <h2 class="section-title"><i class="fas fa-map-marker-alt"></i> Shipping Address</h2>
+        <div class="form-row">
+          <div>
+            <label for="fname" class="form-label">First Name</label>
+            <input type="text" class="form-control" id="fname" name="fname" placeholder="John" required>
+          </div>
+          <div>
+            <label for="lname" class="form-label">Last Name</label>
+            <input type="text" class="form-control" id="lname" name="lname" placeholder="Doe" required>
+          </div>
+        </div>
+        <div class="mb-3">
+          <label for="address" class="form-label">Address</label>
+          <input type="text" class="form-control" id="address" name="address" placeholder="123 Main Street" required>
+        </div>
+        <div class="form-row">
+          <div>
+            <label for="city" class="form-label">City</label>
+            <input type="text" class="form-control" id="city" name="city" placeholder="New York" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div>
+            <label for="zip" class="form-label">ZIP Code</label>
+            <input type="text" class="form-control" id="zip" name="zip" placeholder="10001" required>
+          </div>
+        </div>
+      </form>
+
+      <!-- Right Column (Order Summary Card) -->
+      <div class="order-summary">
+        <h3 class="summary-title">Order Summary</h3>
+
+        <div class="summary-items">
+          {% if cart_list %}
+          {% for item in cart_list %}
+          <div class="summary-item-row">
+            <div class="summary-item-left">
+              <div class="summary-item-img-wrapper">
+                <img src="{{ item.image }}" alt="{{ item.name }}">
+              </div>
+              <div class="summary-item-info">
+                <div class="summary-item-name">{{ item.name }}</div>
+                <div class="summary-item-meta">
+                  <span class="summary-item-desc">{{ item.category }}</span>
+                  <span class="summary-item-qty-container">x{{ item.qty }}</span>
+                </div>
+              </div>
+            </div>
+            <div class="summary-item-price">${{ "%.2f"|format(item.price * item.qty) }}</div>
+          </div>
+          {% endfor %}
+          {% else %}
+          <div style="text-align: center; color: var(--text-400); padding: 1.5rem 0;">
+            No items in cart
+          </div>
+          {% endif %}
+        </div>
+
+        <hr class="summary-divider">
+
+        <div class="summary-row">
+          <span class="summary-label">Subtotal</span>
+          <span class="summary-value">${{ "%.2f"|format(subtotal) }}</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label">Delivery</span>
+          <span class="summary-value delivery-free">Free</span>
+        </div>
+        <div class="summary-row">
+          <span>Tax:</span>
+          <span id="summary-tax">${{ "%.2f"|format(tax) }}</span>
+        </div>
+
+        <hr class="summary-divider">
+
+        <div class="summary-total-row">
+          <span class="total-label">Total to Pay</span>
+          <span class="total-value">${{ "%.2f"|format(total) }}</span>
+        </div>
+
+        <button type="submit" form="checkout-form" class="btn-place-order">Place Order</button>
+
+        <a href="{{ url_for('cart')}}" class="btn-back-cart">
+          <i class="fas fa-arrow-left"></i> Back to Cart
+        </a>
+
+        <div class="summary-secure">
+          <i class="fas fa-lock" style="color: #f5b041;"></i> Payments are secure and encrypted.
+        </div>
+      </div>
+    </div>
+  </main>
+
+  {% include 'front/share/footer.html' %}
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

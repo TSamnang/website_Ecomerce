@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <title>TechNova — Next-Gen Computer Store</title>
+  {% include 'front/share/header.html' %}
+</head>
+
+<body>
+
+  {% include 'front/share/navbar.html' %}
+
+  <!-- ======================== HERO ======================== -->
+  <section class="hero">
+    <div class="hero-grid"></div>
+    <div class="hero-glow"></div>
+    <div class="hero-glow-2"></div>
+    <div class="container">
+      <div class="row align-items-center g-5">
+        <div class="col-lg-6 hero-content">
+          <div class="hero-eyebrow">New Collection 2025</div>
+          <h1 class="hero-title">
+            POWER YOUR<br>
+            <span class="line-2">FUTURE</span><br>
+            TECH
+          </h1>
+          <p class="hero-sub">
+            Discover cutting-edge laptops, desktops, and accessories engineered for performance. Built for creators,
+            gamers, and professionals.
+          </p>
+          <div class="hero-actions">
+            <a href="{{url_for('products')}}" class="btn-neon">
+              <i class="fa fa-bolt"></i> Shop Now
+            </a>
+            <a href="{{url_for('about_us')}}" class="btn-outline-neon">
+              Learn More <i class="fa fa-arrow-right"></i>
+            </a>
+          </div>
+          <div class="hero-stats">
+            <div>
+              <div class="hero-stat-num">500+</div>
+              <div class="hero-stat-label">Products</div>
+            </div>
+            <div>
+              <div class="hero-stat-num">50K+</div>
+              <div class="hero-stat-label">Customers</div>
+            </div>
+            <div>
+              <div class="hero-stat-num">24/7</div>
+              <div class="hero-stat-label">Support</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-6 text-center">
+          <div class="hero-device">
+            <svg class="hero-device-img" viewBox="0 0 480 360" xmlns="http://www.w3.org/2000/svg">
+              <!-- Laptop base -->
+              <rect x="40" y="240" width="400" height="20" rx="4" fill="#1a1d26" stroke="#00f5c4" stroke-width="1" />
+              <rect x="20" y="256" width="440" height="8" rx="4" fill="#12141a" stroke="#22263a" stroke-width="1" />
+              <!-- Screen -->
+              <rect x="60" y="50" width="360" height="200" rx="8" fill="#0d0e12" stroke="#00f5c4" stroke-width="1.5" />
+              <rect x="68" y="58" width="344" height="184" rx="4" fill="#050608" />
+              <!-- Screen content: code lines -->
+              <rect x="80" y="75" width="120" height="4" rx="2" fill="#00f5c4" opacity="0.8" />
+              <rect x="80" y="87" width="200" height="4" rx="2" fill="#3a86ff" opacity="0.6" />
+              <rect x="96" y="99" width="160" height="4" rx="2" fill="#ff4d6d" opacity="0.5" />
+              <rect x="96" y="111" width="180" height="4" rx="2" fill="#00f5c4" opacity="0.4" />
+              <rect x="80" y="123" width="100" height="4" rx="2" fill="#3a86ff" opacity="0.5" />
+              <rect x="80" y="140" width="280" height="40" rx="4" fill="#1a1d26" stroke="#22263a" stroke-width="1" />
+              <rect x="88" y="148" width="60" height="4" rx="2" fill="#00f5c4" opacity="0.9" />
+              <rect x="88" y="158" width="40" height="4" rx="2" fill="#f5a623" opacity="0.7" />
+              <rect x="80" y="200" width="220" height="4" rx="2" fill="#22263a" opacity="0.8" />
+              <rect x="80" y="212" width="160" height="4" rx="2" fill="#22263a" opacity="0.5" />
+              <!-- Keyboard -->
+              <rect x="70" y="248" width="340" height="2" rx="1" fill="#22263a" />
+              <!-- Glow under screen -->
+              <ellipse cx="240" cy="255" rx="120" ry="8" fill="#00f5c4" opacity="0.08" />
+              <!-- Camera dot -->
+              <circle cx="240" cy="56" r="3" fill="#22263a" stroke="#00f5c4" stroke-width="0.5" />
+              <!-- Neon accent lines -->
+              <line x1="60" y1="50" x2="420" y2="50" stroke="#00f5c4" stroke-width="0.5" opacity="0.3" />
+              <line x1="60" y1="250" x2="420" y2="250" stroke="#00f5c4" stroke-width="0.5" opacity="0.3" />
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ======================== CATEGORIES ======================== -->
+  <section class="py-5 mt-3">
+    <div class="container">
+      <div class="text-center mb-4">
+        <div class="section-label justify-content-center">Browse</div>
+        <h2 class="section-title">Shop by <span class="neon-text">Category</span></h2>
+      </div>
+      <div class="row g-3">
+        <div class="col-6 col-md-4 col-lg-2">
+          <a href="{{url_for('products')}}" class="text-decoration-none">
+            <div class="category-card">
+              <div class="cat-icon" style="background:rgba(0,245,196,0.1); border:1px solid rgba(0,245,196,0.2);">
+                <i class="fa fa-laptop" style="color:var(--neon);"></i>
+              </div>
+              <div class="cat-name">Laptops</div>
+              <div class="cat-count">128 items</div>
+            </div>
+          </a>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+          <a href="{{url_for('products')}}" class="text-decoration-none">
+            <div class="category-card">
+              <div class="cat-icon" style="background:rgba(58,134,255,0.1); border:1px solid rgba(58,134,255,0.2);">
+                <i class="fa fa-desktop" style="color:var(--blue);"></i>
+              </div>
+              <div class="cat-name">Desktops</div>
+              <div class="cat-count">84 items</div>
+            </div>
+          </a>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+          <a href="{{url_for('products')}}" class="text-decoration-none">
+            <div class="category-card">
+              <div class="cat-icon" style="background:rgba(255,77,109,0.1); border:1px solid rgba(255,77,109,0.2);">
+                <i class="fa fa-microchip" style="color:var(--accent);"></i>
+              </div>
+              <div class="cat-name">Components</div>
+              <div class="cat-count">210 items</div>
+            </div>
+          </a>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+          <a href="{{url_for('products')}}" class="text-decoration-none">
+            <div class="category-card">
+              <div class="cat-icon" style="background:rgba(0,245,196,0.1); border:1px solid rgba(0,245,196,0.2);">
+                <i class="fa fa-gamepad" style="color:var(--neon);"></i>
+              </div>
+              <div class="cat-name">Gaming</div>
+              <div class="cat-count">95 items</div>
+            </div>
+          </a>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+          <a href="{{url_for('products')}}" class="text-decoration-none">
+            <div class="category-card">
+              <div class="cat-icon" style="background:rgba(58,134,255,0.1); border:1px solid rgba(58,134,255,0.2);">
+                <i class="fa fa-tv" style="color:var(--blue);"></i>
+              </div>
+              <div class="cat-name">Monitors</div>
+              <div class="cat-count">62 items</div>
+            </div>
+          </a>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2">
+          <a href="{{url_for('products')}}" class="text-decoration-none">
+            <div class="category-card">
+              <div class="cat-icon" style="background:rgba(245,166,35,0.1); border:1px solid rgba(245,166,35,0.2);">
+                <i class="fa fa-keyboard" style="color:#f5a623;"></i>
+              </div>
+              <div class="cat-name">Accessories</div>
+              <div class="cat-count">176 items</div>
+            </div>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================== FEATURED PRODUCTS ======================== -->
+  <section class="py-5">
+    <div class="container">
+      <div class="d-flex align-items-end justify-content-between mb-4 flex-wrap gap-3">
+        <div>
+          <div class="section-label">Featured</div>
+          <h2 class="section-title mb-0">Best <span class="neon-text">Sellers</span></h2>
+        </div>
+        <a href="{{url_for('products')}}" class="btn-outline-neon">View All <i class="fa fa-arrow-right"></i></a>
+      </div>
+      <div class="product-grid">
+
+        {% for product in products %}
+        <div class="product-card">
+          <div class="product-img">
+            <img src="{{ product.image }}" alt="{{ product.name }}">
+          </div>
+          <div class="product-info">
+            <div class="product-name">{{ product.name }}</div>
+            <div class="product-specs">{{ product.category }}</div>
+            <div class="product-price">${{ product.price }}</div>
+            <a class="btn btn-primary btn-sm" href="{{ url_for('product_detail',product_id=product.id)}}">View
+              Product</a>
+          </div>
+        </div>
+        {% endfor %}
+
+      </div>
+
+      <div class="text-center mt-4">
+        <a href="{{url_for('products')}}" class="btn-ghost">
+          <i class="fa fa-th-large"></i> Browse All Products
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================== PROMO BANNER ======================== -->
+  <section class="py-5">
+    <div class="container">
+      <div class="promo-banner">
+        <div class="row align-items-center g-4">
+          <div class="col-lg-7">
+            <div class="section-label" style="margin-bottom:0.7rem;">Limited Time</div>
+            <h2 style="font-family:var(--font-display); font-size:2rem; font-weight:900; margin-bottom:0.8rem;">
+              Summer <span class="neon-text">Sale</span> — Up to 40% Off
+            </h2>
+            <p style="color:var(--text-400); font-size:0.95rem; margin-bottom:1.5rem;">
+              Upgrade your setup with massive discounts on gaming laptops, monitors, and peripherals. Limited stock —
+              act fast.
+            </p>
+            <a href="{{url_for('products')}}" class="btn-neon"><i class="fa fa-fire"></i> Shop Sale Items</a>
+          </div>
+          <div class="col-lg-5 text-center">
+            <div
+              style="font-family:var(--font-display); font-size:5rem; font-weight:900; color:var(--neon); line-height:1; text-shadow:var(--neon-glow);">
+              40%</div>
+            <div
+              style="font-family:var(--font-mono); font-size:0.8rem; color:var(--text-400); letter-spacing:0.15em; text-transform:uppercase;">
+              OFF Selected Items</div>
+            <div style="font-family:var(--font-mono); font-size:0.7rem; color:var(--text-600); margin-top:0.5rem;">Ends
+              June 30, 2025</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================== WHY CHOOSE US ======================== -->
+  <section class="py-5"
+    style="background:var(--bg-800); border-top:1px solid var(--border); border-bottom:1px solid var(--border);">
+    <div class="container">
+      <div class="text-center mb-4">
+        <div class="section-label justify-content-center">Why Us</div>
+        <h2 class="section-title">The <span class="neon-text">TechNova</span> Advantage</h2>
+      </div>
+      <div class="row g-4">
+        <div class="col-sm-6 col-lg-3">
+          <div class="why-card">
+            <div class="why-icon"><i class="fa fa-shield-alt"></i></div>
+            <div>
+              <div class="why-title">Genuine Products</div>
+              <div class="why-desc">100% authentic hardware from official brand distributors worldwide.</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <div class="why-card">
+            <div class="why-icon"
+              style="background:var(--blue-dim); border-color:rgba(58,134,255,0.3); color:var(--blue);">
+              <i class="fa fa-shipping-fast"></i>
+            </div>
+            <div>
+              <div class="why-title">Fast Delivery</div>
+              <div class="why-desc">Free same-day shipping on orders over $500 within the metro area.</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <div class="why-card">
+            <div class="why-icon"
+              style="background:var(--accent-dim); border-color:rgba(255,77,109,0.3); color:var(--accent);">
+              <i class="fa fa-headset"></i>
+            </div>
+            <div>
+              <div class="why-title">Expert Support</div>
+              <div class="why-desc">Live chat, phone, and email support from certified tech specialists.</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <div class="why-card">
+            <div class="why-icon"><i class="fa fa-undo"></i></div>
+            <div>
+              <div class="why-title">Easy Returns</div>
+              <div class="why-desc">30-day hassle-free returns with full refund guarantee, no questions.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {% include 'front/share/footer.html' %}
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>
