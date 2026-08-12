@@ -282,11 +282,11 @@ def admin_dashboard():
 
 
 @app.route('/admin/user')
-def admin_customers():
+def admin_users():
     sql = text("SELECT * FROM user")
     result = db.session.execute(sql)
     rows = [dict(row._mapping) for row in result]
-    return render_template('admin/user/users.html', module='users', users=rows)
+    return render_template('admin/user/users.html', module='user', users=rows)
 
 
 @app.get('/admin/user/add')
@@ -308,7 +308,7 @@ def add_user():
     )
     db.session.add(new_user)
     db.session.commit()
-    return redirect(url_for('admin_customers'))
+    return redirect(url_for('admin_users'))
 
 
 @app.get('/admin/user/edit/<int:user_id>')
@@ -320,7 +320,7 @@ def edit_user(user_id):
     if result:
         user=dict(result._mapping)
     else:
-        return redirect(url_for('admin_customers'))
+        return redirect(url_for('admin_users'))
     return render_template('admin/user/edit.html', module=module, user=user)
 
 @app.post('/admin/user/edit')
@@ -339,7 +339,7 @@ def update_user():
         user.profile_pic = new_pic
 
     db.session.commit()
-    return redirect(url_for('admin_customers'))
+    return redirect(url_for('admin_users'))
 
 
 @app.get('/admin/user/confirm-delete/<int:user_id>')
@@ -351,7 +351,7 @@ def confirm_delete(user_id):
     if result:
         user=dict(result._mapping)
     else:
-        return redirect(url_for('admin_customers'))
+        return redirect(url_for('admin_users'))
     return render_template('admin/user/confirm_delete.html', module=module, user=user)
 
 
@@ -368,7 +368,7 @@ def delete_user():
                 
         db.session.delete(user)
         db.session.commit()
-    return redirect(url_for('admin_customers'))
+    return redirect(url_for('admin_users'))
 
 @app.route('/admin/orders')
 def admin_orders():

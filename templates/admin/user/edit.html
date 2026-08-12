@@ -13,7 +13,7 @@
 <nav class="page-breadcrumb" aria-label="breadcrumb">
   <a href="{{ url_for('admin_dashboard') }}">Home</a>
   <span class="sep">/</span>
-  <a href="{{ url_for('admin_customers') }}">User</a>
+  <a href="{{ url_for('admin_users') }}">User</a>
   <span class="sep">/</span>
   <span class="current">Edit</span>
 </nav>
@@ -84,7 +84,7 @@
     </div>
 
     <div class="edit-actions">
-      <a href="{{ url_for('admin_customers') }}" class="btn-modal-cancel">
+      <a href="{{ url_for('admin_users') }}" class="btn-modal-cancel">
         <i class="fa fa-arrow-left"></i> Cancel
       </a>
       <button type="submit" class="btn-modal-submit">

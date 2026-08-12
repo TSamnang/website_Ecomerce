@@ -26,7 +26,7 @@
 
     <div class="sidebar-section-label">People</div>
 
-    <a href="{{ url_for('admin_customers') }}" class="sidebar-nav-link {{ 'active' if module == 'customers' }}">
+    <a href="{{ url_for('admin_users') }}" class="sidebar-nav-link {{ 'active' if module in ['user', 'users', 'customers'] }}">
       <i class="fa fa-users"></i>
       User
     </a>
