@@ -1,0 +1,122 @@
+{% extends 'admin/master.html' %}
+
+{% block title %}Users — TechNova Admin{% endblock %}
+{% block page_title %}User{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="/static/admin/style/users.css">
+{% endblock %}
+
+{% block content %}
+
+<!-- Breadcrumb -->
+<nav class="page-breadcrumb" aria-label="breadcrumb">
+  <a href="{{ url_for('admin_dashboard') }}">Home</a>
+  <span class="sep">/</span>
+  <span class="current">User</span>
+</nav>
+
+<!-- Page title -->
+<h1 class="users-page-title">
+  <i class="fa fa-users"></i> User
+</h1>
+
+<!-- Mini stats -->
+<div class="users-stats-row">
+  <div class="users-stat-mini total">
+    <i class="fa fa-users"></i>
+    <span>Total: <strong>{{ users | length }}</strong></span>
+  </div>
+  <div class="users-stat-mini active-stat">
+    <i class="fa fa-circle-check"></i>
+    <span>Admin: <strong>{{ users | selectattr('role', 'equalto', 'admin') | list | length }}</strong></span>
+  </div>
+  <div class="users-stat-mini inactive-stat">
+    <i class="fa fa-circle-xmark"></i>
+    <span>User: <strong>{{ users | selectattr('role', 'equalto', 'user') | list | length }}</strong></span>
+  </div>
+</div>
+
+<!-- Toolbar -->
+<div class="users-toolbar">
+  <div class="users-search-wrap">
+    <div class="users-search-input">
+      <i class="fa fa-magnifying-glass"></i>
+      <input type="text" id="userSearchInput" placeholder="Search customers…">
+    </div>
+    <select class="users-filter-select" id="roleFilter">
+      <option value="">All Roles</option>
+      <option value="admin">Admin</option>
+      <option value="user">User</option>
+    </select>
+  </div>
+  <a href="{{ url_for('add_user_page') }}" class="btn-add-user" id="btnAddUser">
+    <i class="fa fa-circle-plus"></i> Add Customer
+  </a>
+</div>
+
+<!-- Table card -->
+<div class="users-table-card">
+  <table class="users-table" id="usersTable">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Profile</th>
+        <th>Username</th>
+        <th>Email</th>
+        <th>Role</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody id="usersTableBody">
+      {% for user in users %}
+      <tr data-name="{{ user.username }}" data-email="{{ user.email }}" data-role="{{ user.role }}"
+        data-id="{{ user.user_id }}">
+        <td><span class="id-cell">{{ user.user_id }}</span></td>
+        <td>
+          <img
+            src="{{ user.profile_pic if user.profile_pic else url_for('static', filename='images/Defualt_pic.png') }}"
+            alt="{{ user.username }}" style="width:36px;height:36px;object-fit:cover;border-radius:50%;"
+            onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/Defualt_pic.png') }}'">
+        </td>
+        <td><span class="user-name">{{ user.username }}</span></td>
+        <td>{{ user.email }}</td>
+        <td>{{ user.role }}</td>
+        <td>
+          <div class="action-btns">
+            <a href="{{ url_for('edit_user', user_id=user.user_id) }}" class="action-btn edit" title="Edit">
+              <i class="fa fa-pen-to-square"></i>
+            </a>
+            <a href="{{ url_for('confirm_delete', user_id=user.user_id) }}" class="action-btn delete" title="Delete">
+              <i class="fa fa-trash"></i>
+            </a>
+          </div>
+        </td>
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="6">
+          <div class="users-empty">
+            <i class="fa fa-users-slash"></i>
+            <p>No users found.</p>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <!-- Pagination -->
+  <div class="users-pagination">
+    <span id="paginationInfo">
+      Showing <strong>{{ users | length }}</strong> of <strong>{{ users | length }}</strong> users
+    </span>
+    <div class="pagination-btns">
+      <button class="pg-btn"><i class="fa fa-chevron-left" style="font-size:.65rem;"></i></button>
+      <button class="pg-btn active">1</button>
+      <button class="pg-btn"><i class="fa fa-chevron-right" style="font-size:.65rem;"></i></button>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

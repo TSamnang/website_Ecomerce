@@ -2,19 +2,37 @@ from flask import Flask, render_template, redirect, url_for, request, make_respo
 from product import products as pr, get_product_by_id, get_product_by_category
 from flask_sqlalchemy import SQLAlchemy
 from flask_migrate import Migrate
-import json
+from sqlalchemy import text
+import json, os, uuid
 app = Flask(__name__)
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///mydb.sqlite3"
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+UPLOAD_FOLDER = os.path.join('static', 'uploads')
+ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif', 'webp'}
+
+def save_profile_pic(file):
+
+    if not file or file.filename == '':
+        return None
+    ext = file.filename.rsplit('.', 1)[-1].lower()
+    if ext not in ALLOWED_EXTENSIONS:
+        return None
+    filename = f"{uuid.uuid4().hex}.{ext}"
+    file.save(os.path.join(UPLOAD_FOLDER, filename))
+    return f"/static/uploads/{filename}"
 
 db = SQLAlchemy(app)
 migrate = Migrate(app, db)
 
+
+
 class User(db.Model):
-    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    profile_pic = db.Column(db.String)
     username = db.Column(db.String(80), nullable=False)
     password = db.Column(db.String(80), nullable=False)
     email = db.Column(db.String(120), nullable=False, unique=True)
+    role = db.Column(db.String(80), nullable=False)
 
 
 @app.route('/')
@@ -263,19 +281,105 @@ def admin_dashboard():
     return render_template('admin/dashboard/index.html', module=module, products=pr)
 
 
-@app.route('/admin/customers')
+@app.route('/admin/user')
 def admin_customers():
-    return render_template('admin/users/customers.html', module='customers')
+    sql = text("SELECT * FROM user")
+    result = db.session.execute(sql)
+    rows = [dict(row._mapping) for row in result]
+    return render_template('admin/user/users.html', module='users', users=rows)
 
+
+@app.get('/admin/user/add')
+def add_user_page():
+    module = 'user'
+    return render_template('admin/user/add.html', module=module)
+
+
+@app.post('/admin/user/add')
+def add_user():
+    form = request.form
+    pic_path = save_profile_pic(request.files.get('profile_pic'))
+    new_user = User(
+        username=form.get('username'),
+        password=form.get('password'),
+        email=form.get('email'),
+        profile_pic=pic_path or '',
+        role=form.get('role', 'user')
+    )
+    db.session.add(new_user)
+    db.session.commit()
+    return redirect(url_for('admin_customers'))
+
+
+@app.get('/admin/user/edit/<int:user_id>')
+def edit_user(user_id):
+    module = 'user'
+    sql = text("SELECT * FROM user WHERE user_id = :user_id")
+    result = db.session.execute(sql, {"user_id": user_id}).fetchone()
+    user = None
+    if result:
+        user=dict(result._mapping)
+    else:
+        return redirect(url_for('admin_customers'))
+    return render_template('admin/user/edit.html', module=module, user=user)
+
+@app.post('/admin/user/edit')
+def update_user():
+    form = request.form
+    user = User.query.get(form.get('user_id'))
+
+    user.username = form.get('username')
+    user.password = form.get('password')
+    user.email = form.get('email')
+    user.role = form.get('role')
+
+    # Only update profile pic if a new file was uploaded
+    new_pic = save_profile_pic(request.files.get('profile_pic'))
+    if new_pic:
+        user.profile_pic = new_pic
+
+    db.session.commit()
+    return redirect(url_for('admin_customers'))
+
+
+@app.get('/admin/user/confirm-delete/<int:user_id>')
+def confirm_delete(user_id):
+    module = 'user'
+    sql = text("SELECT * FROM user WHERE user_id = :user_id")
+    result = db.session.execute(sql, {"user_id": user_id}).fetchone()
+    user = None
+    if result:
+        user=dict(result._mapping)
+    else:
+        return redirect(url_for('admin_customers'))
+    return render_template('admin/user/confirm_delete.html', module=module, user=user)
+
+
+@app.post('/admin/user/delete')
+def delete_user():
+    form = request.form
+    user = User.query.get(form.get('user_id'))
+    if user:
+        # Delete profile picture file from disk if it exists
+        if user.profile_pic:
+            pic_path = os.path.join(app.root_path, user.profile_pic.lstrip('/'))
+            if os.path.exists(pic_path):
+                os.remove(pic_path)
+                
+        db.session.delete(user)
+        db.session.commit()
+    return redirect(url_for('admin_customers'))
 
 @app.route('/admin/orders')
 def admin_orders():
-    return render_template('admin/dashboard/index.html', module='orders', products=pr)
+    module = 'orders'
+    return render_template('admin/orders/index.html', module=module)
 
 
 @app.route('/admin/products')
 def admin_products():
-    return render_template('admin/dashboard/index.html', module='products', products=pr)
+    module = 'products'
+    return render_template('admin/products/index.html', module=module)
 
 
 if __name__ == '__main__':

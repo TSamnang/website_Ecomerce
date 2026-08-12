@@ -1,0 +1,126 @@
+{% extends 'admin/master.html' %}
+
+{% block title %}Confirm Delete — TechNova Admin{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="/static/admin/style/users.css">
+<style>
+  .confirm-delete-card {
+    background: var(--bg-card);
+    border-radius: 16px;
+    border: 1px solid var(--bg-card-3);
+    padding: 2.5rem 2.25rem;
+    max-width: 480px;
+    margin: 3rem auto;
+    text-align: center;
+    box-shadow: 0 2px 16px rgba(0,0,0,.06);
+  }
+  .confirm-delete-icon {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    background: var(--danger-dim);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.25rem;
+    font-size: 1.75rem;
+    color: var(--danger);
+    border: 2px solid rgba(244, 63, 94, .3);
+  }
+  .confirm-delete-title {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--text-100);
+    margin-bottom: .5rem;
+  }
+  .confirm-delete-desc {
+    color: var(--text-400);
+    font-size: .92rem;
+    margin-bottom: 1.75rem;
+    line-height: 1.6;
+  }
+  .confirm-delete-user {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    background: var(--bg-card-2);
+    border: 1px solid var(--bg-card-3);
+    border-radius: 10px;
+    padding: .75rem 1rem;
+    margin-bottom: 1.75rem;
+    text-align: left;
+  }
+  .confirm-delete-user img {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--bg-card-3);
+  }
+  .confirm-delete-user-info strong {
+    display: block;
+    color: var(--text-100);
+    font-size: .95rem;
+  }
+  .confirm-delete-user-info span {
+    color: var(--text-400);
+    font-size: .82rem;
+  }
+  .confirm-delete-actions {
+    display: flex;
+    gap: .75rem;
+    justify-content: center;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- ── Breadcrumb ── -->
+<nav class="page-breadcrumb" aria-label="breadcrumb">
+  <a href="{{ url_for('admin_dashboard') }}">Home</a>
+  <span class="sep">/</span>
+  <a href="{{ url_for('admin_customers') }}">User</a>
+  <span class="sep">/</span>
+  <span class="current">Confirm Delete</span>
+</nav>
+
+<div class="confirm-delete-card">
+  <div class="confirm-delete-icon">
+    <i class="fa fa-trash"></i>
+  </div>
+
+  <div class="confirm-delete-title">Delete User?</div>
+  <p class="confirm-delete-desc">
+    This action is <strong>permanent</strong> and cannot be undone.<br>
+    The following user will be removed from the system.
+  </p>
+
+  <!-- User preview -->
+  <div class="confirm-delete-user">
+    <img
+      src="{{ user.profile_pic if user.profile_pic else url_for('static', filename='images/Defualt_pic.png') }}"
+      alt="{{ user.username }}"
+      onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/Defualt_pic.png') }}'">
+    <div class="confirm-delete-user-info">
+      <strong>{{ user.username }}</strong>
+      <span>{{ user.email }}</span>
+    </div>
+  </div>
+
+  <!-- Action buttons -->
+  <div class="confirm-delete-actions">
+    <a href="{{ url_for('admin_customers') }}" class="btn-modal-cancel">
+      <i class="fa fa-arrow-left"></i> Cancel
+    </a>
+    <form method="POST" action="{{ url_for('delete_user') }}" style="display:inline;">
+      <input type="hidden" name="user_id" value="{{ user.user_id }}">
+      <button type="submit" class="btn-modal-delete">
+        <i class="fa fa-trash"></i> Yes, Delete
+      </button>
+    </form>
+  </div>
+</div>
+
+{% endblock %}

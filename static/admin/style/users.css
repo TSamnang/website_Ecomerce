@@ -454,7 +454,6 @@
   box-shadow: var(--shadow-xl);
   padding: 2rem;
   width: 100%;
-  max-width: 480px;
 }
 
 .modal.fade .modal-dialog {
