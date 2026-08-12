@@ -1,0 +1,80 @@
+/* ══════════════════════════════════════════════
+   User Module – Confirm Delete Page Styles
+   Path: static/admin/style/user/confirm_delete.css
+   ══════════════════════════════════════════════ */
+
+.confirm-delete-card {
+  background: var(--bg-card);
+  border-radius: 16px;
+  border: 1px solid var(--bg-card-3);
+  padding: 2.5rem 2.25rem;
+  max-width: 480px;
+  margin: 3rem auto;
+  text-align: center;
+  box-shadow: 0 2px 16px rgba(0,0,0,.06);
+}
+
+.confirm-delete-icon {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: var(--danger-dim);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 1.25rem;
+  font-size: 1.75rem;
+  color: var(--danger);
+  border: 2px solid rgba(244, 63, 94, .3);
+}
+
+.confirm-delete-title {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--text-100);
+  margin-bottom: .5rem;
+}
+
+.confirm-delete-desc {
+  color: var(--text-400);
+  font-size: .92rem;
+  margin-bottom: 1.75rem;
+  line-height: 1.6;
+}
+
+.confirm-delete-user {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  background: var(--bg-card-2);
+  border: 1px solid var(--bg-card-3);
+  border-radius: 10px;
+  padding: .75rem 1rem;
+  margin-bottom: 1.75rem;
+  text-align: left;
+}
+
+.confirm-delete-user img {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--bg-card-3);
+}
+
+.confirm-delete-user-info strong {
+  display: block;
+  color: var(--text-100);
+  font-size: .95rem;
+}
+
+.confirm-delete-user-info span {
+  color: var(--text-400);
+  font-size: .82rem;
+}
+
+.confirm-delete-actions {
+  display: flex;
+  gap: .75rem;
+  justify-content: center;
+}

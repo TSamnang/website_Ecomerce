@@ -1,3 +1,9 @@
+/* ══════════════════════════════════════════════
+   User Module – shared styles
+   Path: static/admin/style/user/users.css
+   ══════════════════════════════════════════════ */
+
+/* ── Breadcrumb ── */
 .page-breadcrumb {
   display: flex;
   align-items: center;
@@ -440,7 +446,7 @@
   font-size: 0.9rem;
 }
 
-/* ── Modal overlay (Bootstrap 5 support) ── */
+/* ── Modal overlay ── */
 .modal-backdrop.show {
   background-color: rgba(7, 11, 20, 0.7);
   backdrop-filter: blur(4px);
@@ -546,6 +552,7 @@
   margin-top: 1.5rem;
 }
 
+/* ── Shared button styles ── */
 .btn-modal-cancel {
   padding: 0.55rem 1.2rem;
   border: 1.5px solid var(--border-strong);
@@ -557,6 +564,10 @@
   cursor: pointer;
   transition: all var(--transition);
   font-family: var(--font-body);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
 }
 
 .btn-modal-cancel:hover {
@@ -586,36 +597,7 @@
   transform: translateY(-1px);
 }
 
-/* ── Delete confirm modal ── */
-.modal-delete-icon {
-  width: 56px;
-  height: 56px;
-  background: var(--danger-dim);
-  border: 2px solid rgba(244, 63, 94, 0.2);
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.4rem;
-  color: var(--danger);
-  margin: 0 auto 1rem;
-}
-
-.modal-delete-title {
-  text-align: center;
-  font-size: 1rem;
-  font-weight: 800;
-  color: var(--text-100);
-  margin-bottom: 0.4rem;
-}
-
-.modal-delete-desc {
-  text-align: center;
-  font-size: 0.82rem;
-  color: var(--text-400);
-  margin-bottom: 1.5rem;
-}
-
+/* ── Delete button ── */
 .btn-modal-delete {
   padding: 0.55rem 1.4rem;
   border: none;
@@ -627,6 +609,9 @@
   cursor: pointer;
   font-family: var(--font-body);
   transition: all var(--transition);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
 }
 
 .btn-modal-delete:hover {
@@ -635,7 +620,7 @@
   transform: translateY(-1px);
 }
 
-/* ── Profile photo upload ── */
+/* ── Profile photo upload (modal variant) ── */
 .profile-upload-area {
   display: flex;
   align-items: center;
@@ -715,4 +700,34 @@
 .upload-hint {
   font-size: 0.72rem;
   color: var(--text-600);
+}
+
+/* ── Modal delete confirm icons ── */
+.modal-delete-icon {
+  width: 56px;
+  height: 56px;
+  background: var(--danger-dim);
+  border: 2px solid rgba(244, 63, 94, 0.2);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  color: var(--danger);
+  margin: 0 auto 1rem;
+}
+
+.modal-delete-title {
+  text-align: center;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text-100);
+  margin-bottom: 0.4rem;
+}
+
+.modal-delete-desc {
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--text-400);
+  margin-bottom: 1.5rem;
 }
