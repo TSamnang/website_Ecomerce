@@ -1,9 +1,10 @@
+import json
 from flask import Flask, render_template, redirect, url_for, request, make_response
 from product import products as pr, get_product_by_id, get_product_by_category
 from flask_sqlalchemy import SQLAlchemy
 from flask_migrate import Migrate
 from sqlalchemy import text
-import json, os, uuid
+import os, uuid
 app = Flask(__name__)
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///mydb.sqlite3"
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
