@@ -38,7 +38,7 @@
       <div class="avatar-upload-wrap">
         <div class="avatar-circle" onclick="document.getElementById('editPhotoInput').click()" title="Click to change photo">
           <img id="editAvatarPreview"
-               src="{{ user.profile_pic if user.profile_pic else url_for('static', filename='images/Defualt_pic.png') }}"
+               src="{{ url_for('static', filename='images/user/' + user.profile_pic) if user.profile_pic else url_for('static', filename='images/Defualt_pic.png') }}"
                alt="Preview"
                onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/Defualt_pic.png') }}'">
           <div class="avatar-overlay">
@@ -79,7 +79,7 @@
         <label class="form-label" for="editPassword">Password</label>
         <input class="form-control-admin" id="editPassword" name="password"
                type="password" placeholder="Leave blank to keep current"
-               value="{{ user.password }}">
+               value="">
       </div>
     </div>
 

@@ -29,6 +29,12 @@
     <h2>New User</h2>
   </div>
 
+  {% if error %}
+  <div style="margin:0 0 1.2rem 0;padding:0.85rem 1.1rem;background:rgba(255,80,80,0.12);border:1px solid rgba(255,80,80,0.4);border-radius:8px;color:#ff6b6b;font-size:0.88rem;display:flex;align-items:center;gap:0.6rem;">
+    <i class="fa fa-circle-exclamation"></i> {{ error }}
+  </div>
+  {% endif %}
+
   <form id="addUserForm" method="POST" action="{{ url_for('add_user') }}" enctype="multipart/form-data">
 
     <!-- Profile Photo Upload -->

@@ -32,7 +32,7 @@
   <!-- User preview -->
   <div class="confirm-delete-user">
     <img
-      src="{{ user.profile_pic if user.profile_pic else url_for('static', filename='images/Defualt_pic.png') }}"
+      src="{{ url_for('static', filename='images/user/' + user.profile_pic) if user.profile_pic else url_for('static', filename='images/Defualt_pic.png') }}"
       alt="{{ user.username }}"
       onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/Defualt_pic.png') }}'">
     <div class="confirm-delete-user-info">

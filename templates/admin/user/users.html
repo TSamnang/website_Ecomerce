@@ -75,7 +75,7 @@
         <td><span class="id-cell">{{ user.user_id }}</span></td>
         <td>
           <img
-            src="{{ user.profile_pic if user.profile_pic else url_for('static', filename='images/Defualt_pic.png') }}"
+            src="{{ url_for('static', filename='images/user/' + (user.profile_pic | thum_pic)) if user.profile_pic else url_for('static', filename='images/Defualt_pic.png') }}"
             alt="{{ user.username }}" style="width:36px;height:36px;object-fit:cover;border-radius:50%;"
             onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/Defualt_pic.png') }}'">
         </td>

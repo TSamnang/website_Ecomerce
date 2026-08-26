@@ -4,26 +4,92 @@ from product import products as pr, get_product_by_id, get_product_by_category
 from flask_sqlalchemy import SQLAlchemy
 from flask_migrate import Migrate
 from sqlalchemy import text
+from sqlalchemy.exc import IntegrityError
 import os, uuid
+from werkzeug.security import generate_password_hash
+from werkzeug.utils import secure_filename
+from PIL import Image
+
+
+
 app = Flask(__name__)
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///mydb.sqlite3"
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
-UPLOAD_FOLDER = os.path.join('static', 'uploads')
+USER_IMG_DIR = os.path.join('static', 'images', 'user')
 ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif', 'webp'}
+THUMB_MAX_SIZE = (400, 400)   # max dimension for thumbnail
+THUMB_QUALITY  = 80           # JPEG quality (80 = 80% quality → ~60-80% smaller)
 
-def save_profile_pic(file):
 
+def _delete_user_images(filename):
+    """Remove both org and thum files given just the stored filename."""
+    if not filename:
+        return
+    org_path  = os.path.join(app.root_path, USER_IMG_DIR, filename)
+    thum_name = filename.replace('_org_', '_thum_', 1)
+    # thumbnail is always saved as .jpg
+    thum_name = thum_name.rsplit('.', 1)[0] + '.jpg'
+    thum_path = os.path.join(app.root_path, USER_IMG_DIR, thum_name)
+    for path in (org_path, thum_path):
+        if os.path.exists(path):
+            os.remove(path)
+
+
+def save_user_images(user_id, file):
+    """
+    Save two versions of the uploaded image:
+      {user_id}_org_{name}  – original quality
+      {user_id}_thum_{name} – resized (max 400×400) at JPEG quality 80
+
+    Returns just the original filename (e.g. '3_org_avatar.png'),
+    which is what gets stored in the database.
+    """
     if not file or file.filename == '':
         return None
-    ext = file.filename.rsplit('.', 1)[-1].lower()
+    ext = secure_filename(file.filename).rsplit('.', 1)[-1].lower()
     if ext not in ALLOWED_EXTENSIONS:
         return None
-    filename = f"{uuid.uuid4().hex}.{ext}"
-    file.save(os.path.join(UPLOAD_FOLDER, filename))
-    return f"/static/uploads/{filename}"
+
+    base_name = secure_filename(file.filename)          # e.g. avatar.png
+    org_name  = f"{user_id}_org_{base_name}"            # 3_org_avatar.png
+    org_path  = os.path.join(USER_IMG_DIR, org_name)
+
+    # Read once into PIL so we can branch to two outputs
+    img = Image.open(file.stream)
+
+    # ── Save original ──────────────────────────────────────────
+    img_to_save = img.copy()
+    if img_to_save.mode in ('RGBA', 'P'):
+        img_to_save = img_to_save.convert('RGB')
+    save_ext = 'JPEG' if ext in ('jpg', 'jpeg') else ext.upper()
+    img_to_save.save(org_path, format=save_ext)
+
+    # ── Save thumbnail (compressed) ───────────────────────────
+    thum = img.copy()
+    thum.thumbnail(THUMB_MAX_SIZE, Image.LANCZOS)
+    if thum.mode in ('RGBA', 'P'):
+        thum = thum.convert('RGB')
+    # Always save thumbnail as JPEG for best compression
+    thum_name = f"{user_id}_thum_{base_name.rsplit('.', 1)[0]}.jpg"
+    thum_path = os.path.join(USER_IMG_DIR, thum_name)
+    thum.save(thum_path, format='JPEG', quality=THUMB_QUALITY, optimize=True)
+
+    # Return only the filename — the DB stores just the name, not the path
+    return org_name
 
 db = SQLAlchemy(app)
 migrate = Migrate(app, db)
+
+
+@app.template_filter('thum_pic')
+def thum_pic_filter(filename):
+    """Convert an original filename to its thumbnail filename.
+    e.g. '3_org_avatar.png' → '3_thum_avatar.jpg'
+    """
+    if not filename or '_org_' not in filename:
+        return filename
+    name_no_ext = filename.rsplit('.', 1)[0]                 # 3_org_avatar
+    return name_no_ext.replace('_org_', '_thum_', 1) + '.jpg'  # 3_thum_avatar.jpg
 
 
 
@@ -31,7 +97,7 @@ class User(db.Model):
     user_id = db.Column(db.Integer, primary_key=True, autoincrement=True)
     profile_pic = db.Column(db.String)
     username = db.Column(db.String(80), nullable=False)
-    password = db.Column(db.String(80), nullable=False)
+    password = db.Column(db.String(255), nullable=False)
     email = db.Column(db.String(120), nullable=False, unique=True)
     role = db.Column(db.String(80), nullable=False)
 
@@ -299,17 +365,30 @@ def add_user_page():
 @app.post('/admin/user/add')
 def add_user():
     form = request.form
-    pic_path = save_profile_pic(request.files.get('profile_pic'))
+    password = generate_password_hash(form.get('password'))
     new_user = User(
-        username=form.get('username'),
-        password=form.get('password'),
-        email=form.get('email'),
-        profile_pic=pic_path or '',
-        role=form.get('role', 'user')
+        username    = form.get('username'),
+        password    = password,
+        email       = form.get('email'),
+        profile_pic = '',
+        role        = form.get('role', 'user')
     )
-    db.session.add(new_user)
-    db.session.commit()
-    return redirect(url_for('admin_users'))
+    try:
+        # Commit first to obtain the auto-increment user_id
+        db.session.add(new_user)
+        db.session.commit()
+
+        # Now save images using the real user_id
+        pic_path = save_user_images(new_user.user_id, request.files.get('profile_pic'))
+        if pic_path:
+            new_user.profile_pic = pic_path
+            db.session.commit()
+
+        return redirect(url_for('admin_users'))
+    except IntegrityError:
+        db.session.rollback()
+        error = f"Email '{form.get('email')}' is already in use. Please choose a different email."
+        return render_template('admin/user/add.html', module='user', error=error)
 
 
 @app.get('/admin/user/edit/<int:user_id>')
@@ -330,14 +409,19 @@ def update_user():
     user = User.query.get(form.get('user_id'))
 
     user.username = form.get('username')
-    user.password = form.get('password')
-    user.email = form.get('email')
-    user.role = form.get('role')
+    user.email    = form.get('email')
+    user.role     = form.get('role')
 
-    # Only update profile pic if a new file was uploaded
-    new_pic = save_profile_pic(request.files.get('profile_pic'))
-    if new_pic:
-        user.profile_pic = new_pic
+    if form.get('password'):
+        user.password = generate_password_hash(form.get('password'))
+
+    uploaded = request.files.get('profile_pic')
+    if uploaded and uploaded.filename:
+        # Delete old images before saving new ones
+        _delete_user_images(user.profile_pic)
+        new_pic = save_user_images(user.user_id, uploaded)
+        if new_pic:
+            user.profile_pic = new_pic
 
     db.session.commit()
     return redirect(url_for('admin_users'))
@@ -361,12 +445,8 @@ def delete_user():
     form = request.form
     user = User.query.get(form.get('user_id'))
     if user:
-        # Delete profile picture file from disk if it exists
-        if user.profile_pic:
-            pic_path = os.path.join(app.root_path, user.profile_pic.lstrip('/'))
-            if os.path.exists(pic_path):
-                os.remove(pic_path)
-                
+        # Delete both org and thum images from disk
+        _delete_user_images(user.profile_pic)
         db.session.delete(user)
         db.session.commit()
     return redirect(url_for('admin_users'))
