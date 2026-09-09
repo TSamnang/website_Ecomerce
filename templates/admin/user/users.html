@@ -11,7 +11,7 @@
 
 <!-- Breadcrumb -->
 <nav class="page-breadcrumb" aria-label="breadcrumb">
-  <a href="{{ url_for('admin_dashboard') }}">Home</a>
+  <a href="{{ url_for('admin_bp.admin_dashboard') }}">Home</a>
   <span class="sep">/</span>
   <span class="current">User</span>
 </nav>
@@ -50,7 +50,7 @@
       <option value="user">User</option>
     </select>
   </div>
-  <a href="{{ url_for('add_user_page') }}" class="btn-add-user" id="btnAddUser">
+  <a href="{{ url_for('admin_bp.add_user_page') }}" class="btn-add-user" id="btnAddUser">
     <i class="fa fa-circle-plus"></i> Add Customer
   </a>
 </div>
@@ -84,10 +84,10 @@
         <td>{{ user.role }}</td>
         <td>
           <div class="action-btns">
-            <a href="{{ url_for('edit_user', user_id=user.user_id) }}" class="action-btn edit" title="Edit">
+            <a href="{{ url_for('admin_bp.edit_user', user_id=user.user_id) }}" class="action-btn edit" title="Edit">
               <i class="fa fa-pen-to-square"></i>
             </a>
-            <a href="{{ url_for('confirm_delete', user_id=user.user_id) }}" class="action-btn delete" title="Delete">
+            <a href="{{ url_for('admin_bp.confirm_delete', user_id=user.user_id) }}" class="action-btn delete" title="Delete">
               <i class="fa fa-trash"></i>
             </a>
           </div>

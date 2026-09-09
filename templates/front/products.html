@@ -14,7 +14,7 @@
   <div class="products-page-header">
     <div class="container">
       <div class="breadcrumb-tech mb-2">
-        <a href="{{url_for('homepage')}}">Home</a>
+        <a href="{{url_for('front_bp.homepage')}}">Home</a>
         <span class="sep">/</span>
         <span class="current">Products</span>
       </div>
@@ -139,7 +139,7 @@
               <div class="product-name">{{ product.name }}</div>
               <div class="product-specs">{{ product.category }}</div>
               <div class="product-price">${{ product.price }}</div>
-              <a href="{{ url_for('product_detail', product_id=product.id) }}" class="btn btn-primary btn-sm">
+              <a href="{{ url_for('front_bp.product_detail', product_id=product.id) }}" class="btn btn-primary btn-sm">
                 <i class="fa fa-eye"></i> View Product
               </a>
             </div>

@@ -20,9 +20,9 @@
         <p class="cart-hero-sub">Confirm quantities, apply a coupon, and continue to QR payment checkout.</p>
       </div>
       <div class="cart-hero-steps">
-        <a href="{{url_for('cart')}}" class="cart-step active">Cart</a>
-        <a href="{{url_for('checkout')}}" class="cart-step">Checkout</a>
-        <a href="{{url_for('payment')}}" class="cart-step">Payment</a>
+        <a href="{{url_for('front_bp.cart')}}" class="cart-step active">Cart</a>
+        <a href="{{url_for('front_bp.checkout')}}" class="cart-step">Checkout</a>
+        <a href="{{url_for('front_bp.payment')}}" class="cart-step">Payment</a>
       </div>
     </div>
   </section>
@@ -91,8 +91,8 @@
           <span>Total:</span>
           <span id="summary-total">${{ "%.2f"|format(total) }}</span>
         </div>
-        <a href="{{url_for('checkout')}}" class="btn-checkout" style="display: block; text-align: center; text-decoration: none;">Proceed to Checkout</a>
-        <a href="{{url_for('products')}}" class="btn-continue" style="display: block; text-align: center; text-decoration: none;">Continue Shopping</a>
+        <a href="{{url_for('front_bp.checkout')}}" class="btn-checkout" style="display: block; text-align: center; text-decoration: none;">Proceed to Checkout</a>
+        <a href="{{url_for('front_bp.products')}}" class="btn-continue" style="display: block; text-align: center; text-decoration: none;">Continue Shopping</a>
       </div>
     </div>
   </main>

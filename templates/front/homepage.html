@@ -29,10 +29,10 @@
             gamers, and professionals.
           </p>
           <div class="hero-actions">
-            <a href="{{url_for('products')}}" class="btn-neon">
+            <a href="{{url_for('front_bp.products')}}" class="btn-neon">
               <i class="fa fa-bolt"></i> Shop Now
             </a>
-            <a href="{{url_for('about_us')}}" class="btn-outline-neon">
+            <a href="{{url_for('front_bp.about_us')}}" class="btn-outline-neon">
               Learn More <i class="fa fa-arrow-right"></i>
             </a>
           </div>
@@ -97,7 +97,7 @@
       </div>
       <div class="row g-3">
         <div class="col-6 col-md-4 col-lg-2">
-          <a href="{{url_for('products')}}" class="text-decoration-none">
+          <a href="{{url_for('front_bp.products')}}" class="text-decoration-none">
             <div class="category-card">
               <div class="cat-icon" style="background:rgba(0,245,196,0.1); border:1px solid rgba(0,245,196,0.2);">
                 <i class="fa fa-laptop" style="color:var(--neon);"></i>
@@ -108,7 +108,7 @@
           </a>
         </div>
         <div class="col-6 col-md-4 col-lg-2">
-          <a href="{{url_for('products')}}" class="text-decoration-none">
+          <a href="{{url_for('front_bp.products')}}" class="text-decoration-none">
             <div class="category-card">
               <div class="cat-icon" style="background:rgba(58,134,255,0.1); border:1px solid rgba(58,134,255,0.2);">
                 <i class="fa fa-desktop" style="color:var(--blue);"></i>
@@ -119,7 +119,7 @@
           </a>
         </div>
         <div class="col-6 col-md-4 col-lg-2">
-          <a href="{{url_for('products')}}" class="text-decoration-none">
+          <a href="{{url_for('front_bp.products')}}" class="text-decoration-none">
             <div class="category-card">
               <div class="cat-icon" style="background:rgba(255,77,109,0.1); border:1px solid rgba(255,77,109,0.2);">
                 <i class="fa fa-microchip" style="color:var(--accent);"></i>
@@ -130,7 +130,7 @@
           </a>
         </div>
         <div class="col-6 col-md-4 col-lg-2">
-          <a href="{{url_for('products')}}" class="text-decoration-none">
+          <a href="{{url_for('front_bp.products')}}" class="text-decoration-none">
             <div class="category-card">
               <div class="cat-icon" style="background:rgba(0,245,196,0.1); border:1px solid rgba(0,245,196,0.2);">
                 <i class="fa fa-gamepad" style="color:var(--neon);"></i>
@@ -141,7 +141,7 @@
           </a>
         </div>
         <div class="col-6 col-md-4 col-lg-2">
-          <a href="{{url_for('products')}}" class="text-decoration-none">
+          <a href="{{url_for('front_bp.products')}}" class="text-decoration-none">
             <div class="category-card">
               <div class="cat-icon" style="background:rgba(58,134,255,0.1); border:1px solid rgba(58,134,255,0.2);">
                 <i class="fa fa-tv" style="color:var(--blue);"></i>
@@ -152,7 +152,7 @@
           </a>
         </div>
         <div class="col-6 col-md-4 col-lg-2">
-          <a href="{{url_for('products')}}" class="text-decoration-none">
+          <a href="{{url_for('front_bp.products')}}" class="text-decoration-none">
             <div class="category-card">
               <div class="cat-icon" style="background:rgba(245,166,35,0.1); border:1px solid rgba(245,166,35,0.2);">
                 <i class="fa fa-keyboard" style="color:#f5a623;"></i>
@@ -174,7 +174,7 @@
           <div class="section-label">Featured</div>
           <h2 class="section-title mb-0">Best <span class="neon-text">Sellers</span></h2>
         </div>
-        <a href="{{url_for('products')}}" class="btn-outline-neon">View All <i class="fa fa-arrow-right"></i></a>
+        <a href="{{url_for('front_bp.products')}}" class="btn-outline-neon">View All <i class="fa fa-arrow-right"></i></a>
       </div>
       <div class="product-grid">
 
@@ -187,7 +187,7 @@
             <div class="product-name">{{ product.name }}</div>
             <div class="product-specs">{{ product.category }}</div>
             <div class="product-price">${{ product.price }}</div>
-            <a class="btn btn-primary btn-sm" href="{{ url_for('product_detail',product_id=product.id)}}">View
+            <a class="btn btn-primary btn-sm" href="{{ url_for('front_bp.product_detail',product_id=product.id)}}">View
               Product</a>
           </div>
         </div>
@@ -196,7 +196,7 @@
       </div>
 
       <div class="text-center mt-4">
-        <a href="{{url_for('products')}}" class="btn-ghost">
+        <a href="{{url_for('front_bp.products')}}" class="btn-ghost">
           <i class="fa fa-th-large"></i> Browse All Products
         </a>
       </div>
@@ -217,7 +217,7 @@
               Upgrade your setup with massive discounts on gaming laptops, monitors, and peripherals. Limited stock —
               act fast.
             </p>
-            <a href="{{url_for('products')}}" class="btn-neon"><i class="fa fa-fire"></i> Shop Sale Items</a>
+            <a href="{{url_for('front_bp.products')}}" class="btn-neon"><i class="fa fa-fire"></i> Shop Sale Items</a>
           </div>
           <div class="col-lg-5 text-center">
             <div

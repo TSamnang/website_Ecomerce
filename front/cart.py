@@ -1,0 +1,103 @@
+from front import front_bp
+from flask import render_template, request, redirect, url_for, make_response
+from product import products as pr, get_product_by_id
+import json
+from helper import calc_totals
+
+
+
+
+@front_bp.route('/cart')
+def cart():
+    product_id = request.args.get('product_id')
+
+    cart_list = request.cookies.get('cart_list')
+    cart_list = json.loads(cart_list) if cart_list else []
+
+    if product_id:
+        qty = max(1, request.args.get('qty', 1, type=int))
+
+        duplicate_product_id = [item['id'] for item in cart_list]
+
+        if product_id in duplicate_product_id:
+            for item in cart_list:
+                if item['id'] == product_id:
+                    item['qty'] += qty
+        else:
+            cart_list.append({
+                'id': product_id,
+                'qty': qty
+            })
+
+        # Save raw cart and redirect to clean URL
+        raw_cart = [
+            {'id': item['id'], 'qty': item['qty']}
+            for item in cart_list
+        ]
+
+        response = redirect(url_for('front_bp.cart'))
+        response.set_cookie(
+            'cart_list',
+            json.dumps(raw_cart)
+        )
+
+        return response
+
+    # Save raw cart (id + qty only)
+    raw_cart = [
+        {'id': item['id'], 'qty': item['qty']}
+        for item in cart_list
+    ]
+
+    # Map display data
+    for item in cart_list:
+        product = get_product_by_id(item['id'])
+
+        item['image'] = product['image']
+        item['name'] = product['name']
+        item['price'] = product['price']
+        item['category'] = product['category']
+        item['description'] = product['description']
+
+    subtotal, tax, total = calc_totals(raw_cart)
+
+    response = make_response(
+        render_template(
+            'front/cart.html',
+            cart_list=cart_list,
+            subtotal=subtotal,
+            tax=tax,
+            total=total
+        )
+    )
+
+    response.set_cookie(
+        'cart_list',
+        json.dumps(raw_cart)
+    )
+
+    return response
+
+@front_bp.route('/remove-from-cart/<product_id>')
+def remove_from_cart(product_id):
+    cart_list = request.cookies.get('cart_list')
+    cart_list = json.loads(cart_list) if cart_list else []
+    cart_list = [item for item in cart_list if str(item['id']) != str(product_id)]
+    response = redirect(url_for('front_bp.cart'))
+    response.set_cookie('cart_list', json.dumps(cart_list))
+    return response
+
+@front_bp.route('/update-qty/<product_id>/<action>')
+def update_qty(product_id, action):
+    cart_list = request.cookies.get('cart_list')
+    cart_list = json.loads(cart_list) if cart_list else []
+    for item in cart_list:
+        if str(item['id']) == str(product_id):
+            if action == 'increase':
+                item['qty'] += 1
+            elif action == 'decrease':
+                item['qty'] = max(1, item['qty'] - 1)
+            break
+    response = redirect(url_for('front_bp.cart'))
+    response.set_cookie('cart_list', json.dumps(cart_list))
+    return response

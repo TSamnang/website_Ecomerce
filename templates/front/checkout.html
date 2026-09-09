@@ -14,7 +14,7 @@
     <h1 class="page-title">Checkout</h1>
 
     <div class="checkout-container">
-      <form id="checkout-form" class="checkout-section" action="{{url_for('payment')}}" method="POST">
+      <form id="checkout-form" class="checkout-section" action="{{url_for('front_bp.payment')}}" method="POST">
         <h2 class="section-title"><i class="fas fa-map-marker-alt"></i> Shipping Address</h2>
         <div class="form-row">
           <div>
@@ -98,7 +98,7 @@
 
         <button type="submit" form="checkout-form" class="btn-place-order">Place Order</button>
 
-        <a href="{{ url_for('cart')}}" class="btn-back-cart">
+        <a href="{{ url_for('front_bp.cart')}}" class="btn-back-cart">
           <i class="fas fa-arrow-left"></i> Back to Cart
         </a>
 

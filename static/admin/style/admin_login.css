@@ -1,0 +1,407 @@
+/* ============================================================
+   TechNova — Admin Login Page
+   Styled to match the front-end auth (login) page
+============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap');
+
+/* ---------- CSS Variables (mirrors main.css tokens) ---------- */
+:root {
+  --bg-900:    #0a0f1e;
+  --bg-800:    #111827;
+  --bg-700:    #1f2937;
+  --surface:   #161d2e;
+  --border:    rgba(255,255,255,0.08);
+  --text-100:  #f1f5f9;
+  --text-200:  #cbd5e1;
+  --text-400:  #94a3b8;
+  --text-600:  #64748b;
+  --radius:    8px;
+  --radius-lg: 14px;
+  --font-body:    'Inter', sans-serif;
+  --font-display: 'Orbitron', sans-serif;
+}
+
+/* ---------- Reset ---------- */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+/* ---------- Body ---------- */
+body.admin-login-page {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  background: var(--bg-900);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text-100);
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------- Background layers ---------- */
+.al-bg {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.al-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(0, 102, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 102, 255, 0.04) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+.al-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+  pointer-events: none;
+}
+
+.al-orb-1 {
+  width: 450px; height: 450px;
+  background: radial-gradient(circle, rgba(0, 102, 255, 0.12) 0%, transparent 70%);
+  top: -100px; left: -100px;
+}
+
+.al-orb-2 {
+  width: 300px; height: 300px;
+  background: radial-gradient(circle, rgba(0, 180, 255, 0.08) 0%, transparent 70%);
+  bottom: -60px; right: -60px;
+}
+
+/* ---------- Centered Wrapper ---------- */
+.al-wrap {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2.5rem 1rem;
+  min-height: 100vh;
+}
+
+/* ---------- Card ---------- */
+.al-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.35);
+  padding: 2.5rem 2.25rem;
+  width: 100%;
+  max-width: 440px;
+  animation: alCardIn 0.45s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+@keyframes alCardIn {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- Shield icon ---------- */
+.al-icon-wrap {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 1.5rem;
+}
+
+.al-icon-ring {
+  width: 52px; height: 52px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, rgba(0, 102, 255, 0.2), rgba(0, 200, 255, 0.1));
+  border: 1px solid rgba(0, 102, 255, 0.3);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.3rem;
+  color: #60a5fa;
+  box-shadow: 0 0 20px rgba(0, 102, 255, 0.2);
+}
+
+/* ---------- Header ---------- */
+.al-header {
+  text-align: center;
+  margin-bottom: 1.75rem;
+}
+
+.al-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #0066ff;
+  margin-bottom: 0.5rem;
+}
+
+.al-eyebrow::before {
+  content: '';
+  width: 18px; height: 2px;
+  background: linear-gradient(90deg, #0066ff, #00c8ff);
+  border-radius: 2px;
+  display: inline-block;
+}
+
+/* Hide dot — replaced by ::before line accent */
+.al-dot { display: none; }
+
+.al-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.65rem;
+  font-weight: 900;
+  color: var(--text-100);
+  letter-spacing: 0.02em;
+  line-height: 1.15;
+  margin-bottom: 0.4rem;
+}
+
+.al-subtitle {
+  font-size: 0.88rem;
+  color: var(--text-400);
+  line-height: 1.6;
+}
+
+/* ---------- Fields ---------- */
+.al-field {
+  margin-bottom: 1.1rem;
+}
+
+.al-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-200);
+  display: block;
+  margin-bottom: 0.4rem;
+}
+
+.al-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.4rem;
+}
+
+.al-forgot {
+  font-size: 0.75rem;
+  color: #0066ff;
+  font-family: var(--font-body);
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.al-forgot:hover { color: #0048cc; }
+
+/* ---------- Input wrapper ---------- */
+.al-input-wrap {
+  position: relative;
+}
+
+.al-input-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.82rem;
+  color: var(--text-600);
+  pointer-events: none;
+  transition: color 0.2s;
+  z-index: 1;
+}
+
+.al-input {
+  width: 100%;
+  background: var(--bg-800);
+  border: 1.5px solid var(--border);
+  color: var(--text-100);
+  border-radius: var(--radius);
+  padding: 0.72rem 1rem 0.72rem 2.4rem;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  transition: all 0.22s ease;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.al-input::placeholder {
+  color: var(--text-600);
+  font-size: 0.86rem;
+}
+
+.al-input:focus {
+  background: var(--surface);
+  border-color: #0066ff;
+  box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.12);
+  color: var(--text-100);
+}
+
+.al-input-wrap:focus-within .al-input-icon {
+  color: #0066ff;
+}
+
+.al-input-padded { padding-right: 2.4rem; }
+
+/* ---------- Password toggle ---------- */
+.al-toggle {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--text-600);
+  font-size: 0.82rem;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  transition: color 0.2s;
+}
+
+.al-toggle:hover { color: #0066ff; }
+
+/* ---------- Remember me ---------- */
+.al-remember {
+  margin-bottom: 1.25rem;
+}
+
+.al-check-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  font-size: 0.83rem;
+  color: var(--text-400);
+  user-select: none;
+}
+
+/* Show checkbox natively — matches auth.css approach */
+.al-check {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 15px; height: 15px;
+  border: 1.5px solid var(--border);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.18s;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.al-check:checked {
+  background: #0066ff;
+  border-color: #0066ff;
+}
+
+.al-check:checked::after {
+  content: '';
+  position: absolute;
+  top: 1px; left: 3px;
+  width: 5px; height: 8px;
+  border: 2px solid #fff;
+  border-top: none;
+  border-left: none;
+  transform: rotate(45deg);
+}
+
+/* Hide the custom span box */
+.al-check-box { display: none; }
+
+/* ---------- Submit Button ---------- */
+.al-btn {
+  width: 100%;
+  background: linear-gradient(135deg, #0066ff 0%, #0048cc 100%);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius);
+  padding: 0.8rem 1.5rem;
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.22s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  margin-bottom: 1.25rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.al-btn::before {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%;
+  width: 100%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12), transparent);
+  transition: left 0.45s;
+}
+
+.al-btn:hover::before { left: 100%; }
+
+.al-btn:hover {
+  background: linear-gradient(135deg, #0055dd 0%, #003dab 100%);
+  box-shadow: 0 6px 20px rgba(0, 102, 255, 0.35);
+  transform: translateY(-1px);
+}
+
+.al-btn:active { transform: translateY(0); }
+
+/* ---------- Notice ---------- */
+.al-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--text-400);
+  line-height: 1.5;
+  padding: 0.75rem 0.9rem;
+  background: var(--bg-800);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 1.25rem;
+}
+
+.al-note i {
+  font-size: 0.78rem;
+  color: #0066ff;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+/* ---------- Back link ---------- */
+.al-back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  font-size: 0.86rem;
+  color: var(--text-400);
+  text-decoration: none;
+  font-family: 'JetBrains Mono', monospace;
+  letter-spacing: 0.06em;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--bg-700);
+  transition: color 0.2s;
+}
+
+.al-back:hover { color: #0066ff; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 480px) {
+  .al-card { padding: 2rem 1.25rem; }
+  .al-title { font-size: 1.4rem; }
+}

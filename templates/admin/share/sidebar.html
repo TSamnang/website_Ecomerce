@@ -19,14 +19,14 @@
 
     <div class="sidebar-section-label">Main</div>
 
-    <a href="{{ url_for('admin_dashboard') }}" class="sidebar-nav-link {{ 'active' if module == 'dashboard' }}">
+    <a href="{{ url_for('admin_bp.admin_dashboard') }}" class="sidebar-nav-link {{ 'active' if module == 'dashboard' }}">
       <i class="fa fa-th-large"></i>
       Dashboard
     </a>
 
     <div class="sidebar-section-label">People</div>
 
-    <a href="{{ url_for('admin_users') }}" class="sidebar-nav-link {{ 'active' if module in ['user', 'users', 'customers'] }}">
+    <a href="{{ url_for('admin_bp.admin_users') }}" class="sidebar-nav-link {{ 'active' if module in ['user', 'users', 'customers'] }}">
       <i class="fa fa-users"></i>
       User
     </a>

@@ -11,9 +11,9 @@
 
 <!-- ── Breadcrumb ── -->
 <nav class="page-breadcrumb" aria-label="breadcrumb">
-  <a href="{{ url_for('admin_dashboard') }}">Home</a>
+  <a href="{{ url_for('admin_bp.admin_dashboard') }}">Home</a>
   <span class="sep">/</span>
-  <a href="{{ url_for('admin_users') }}">User</a>
+  <a href="{{ url_for('admin_bp.admin_users') }}">User</a>
   <span class="sep">/</span>
   <span class="current">Confirm Delete</span>
 </nav>
@@ -43,10 +43,10 @@
 
   <!-- Action buttons -->
   <div class="confirm-delete-actions">
-    <a href="{{ url_for('admin_users') }}" class="btn-modal-cancel">
+    <a href="{{ url_for('admin_bp.admin_users') }}" class="btn-modal-cancel">
       <i class="fa fa-arrow-left"></i> Cancel
     </a>
-    <form method="POST" action="{{ url_for('delete_user') }}" style="display:inline;">
+    <form method="POST" action="{{ url_for('admin_bp.delete_user') }}" style="display:inline;">
       <input type="hidden" name="user_id" value="{{ user.user_id }}">
       <button type="submit" class="btn-modal-delete">
         <i class="fa fa-trash"></i> Yes, Delete

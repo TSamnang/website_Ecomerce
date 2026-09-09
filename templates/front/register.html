@@ -1,73 +1,182 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <title>Register — TechNova Store</title>
-  {% include 'front/share/header.html' %}
+  <title>Create Account — TechNova Store</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Join TechNova today for exclusive tech deals." />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="/static/style/main.css" />
+  <link rel="stylesheet" href="/static/style/auth.css" />
 </head>
-<body>
-  {% include 'front/share/navbar.html' %}
+<body class="auth-page">
 
-  <div class="auth-container">
-    <form class="auth-form">
-      <h1 class="auth-title">Create Account</h1>
-      <p class="auth-subtitle">Join TechNova today</p>
+  <div class="auth-center-wrap">
+    <div class="auth-card">
 
-      <div class="form-row">
-        <div class="form-group">
-          <label for="fname" class="form-label">First Name</label>
-          <input type="text" class="form-control" id="fname" placeholder="John" required>
+      <!-- Brand -->
+      <div class="auth-card-brand">
+        <div class="auth-brand-logo"><i class="fas fa-bolt"></i></div>
+        <div class="auth-brand-name">TECH<span>NOVA</span></div>
+      </div>
+
+      <!-- Header -->
+      <div class="auth-form-header">
+        <div class="auth-form-eyebrow">New account</div>
+        <h1 class="auth-form-title">Create Account</h1>
+        <p class="auth-form-subtitle">Fill in your details below to get started for free.</p>
+      </div>
+
+      <!-- Form -->
+      <form method="GET" action="{{ url_for('front_bp.register') }}" id="registerForm">
+
+        <!-- Name Row -->
+        <div class="auth-form-row">
+          <div class="auth-input-group">
+            <div class="auth-input-label"><span>First Name</span></div>
+            <div class="auth-input-wrap">
+              <i class="fas fa-user auth-input-icon"></i>
+              <input type="text" id="reg-fname" name="fname" class="auth-input"
+                placeholder="John" required autocomplete="given-name" />
+            </div>
+          </div>
+          <div class="auth-input-group">
+            <div class="auth-input-label"><span>Last Name</span></div>
+            <div class="auth-input-wrap">
+              <i class="fas fa-user auth-input-icon"></i>
+              <input type="text" id="reg-lname" name="lname" class="auth-input"
+                placeholder="Doe" required autocomplete="family-name" />
+            </div>
+          </div>
         </div>
-        <div class="form-group">
-          <label for="lname" class="form-label">Last Name</label>
-          <input type="text" class="form-control" id="lname" placeholder="Doe" required>
+
+        <!-- Email -->
+        <div class="auth-input-group">
+          <div class="auth-input-label"><span>Email Address</span></div>
+          <div class="auth-input-wrap">
+            <i class="fas fa-envelope auth-input-icon"></i>
+            <input type="email" id="reg-email" name="email" class="auth-input"
+              placeholder="you@example.com" required autocomplete="email" />
+          </div>
         </div>
-      </div>
 
-      <div class="form-group">
-        <label for="email" class="form-label">Email Address</label>
-        <input type="email" class="form-control" id="email" placeholder="you@example.com" required>
-      </div>
+        <!-- Password -->
+        <div class="auth-input-group">
+          <div class="auth-input-label"><span>Password</span></div>
+          <div class="auth-input-wrap">
+            <i class="fas fa-lock auth-input-icon"></i>
+            <input type="password" id="reg-password" name="password"
+              class="auth-input has-toggle" placeholder="Create a strong password"
+              required autocomplete="new-password" />
+            <button type="button" class="auth-input-toggle" id="toggleRegPwd"
+              aria-label="Toggle password visibility">
+              <i class="fas fa-eye" id="regPwdIcon"></i>
+            </button>
+          </div>
+          <!-- Strength meter -->
+          <div class="password-strength" id="pwdStrength">
+            <div class="strength-bar" id="strengthBar" data-level="0">
+              <div class="strength-seg"></div>
+              <div class="strength-seg"></div>
+              <div class="strength-seg"></div>
+              <div class="strength-seg"></div>
+            </div>
+            <div class="strength-label" id="strengthLabel">Enter a password</div>
+          </div>
+        </div>
 
-      <div class="form-group">
-        <label for="password" class="form-label">Password</label>
-        <input type="password" class="form-control" id="password" placeholder="Create a strong password" required>
-      </div>
+        <!-- Confirm Password -->
+        <div class="auth-input-group">
+          <div class="auth-input-label"><span>Confirm Password</span></div>
+          <div class="auth-input-wrap">
+            <i class="fas fa-lock auth-input-icon"></i>
+            <input type="password" id="reg-confirm-password" name="confirm_password"
+              class="auth-input has-toggle" placeholder="Re-enter your password"
+              required autocomplete="new-password" />
+            <button type="button" class="auth-input-toggle" id="toggleConfirmPwd"
+              aria-label="Toggle confirm password visibility">
+              <i class="fas fa-eye" id="confirmPwdIcon"></i>
+            </button>
+          </div>
+        </div>
 
-      <div class="form-group">
-        <label for="confirm-password" class="form-label">Confirm Password</label>
-        <input type="password" class="form-control" id="confirm-password" placeholder="Confirm your password" required>
-      </div>
+        <!-- Terms -->
+        <div class="auth-terms-row">
+          <input type="checkbox" id="reg-agree" name="agree" required />
+          <label for="reg-agree">
+            I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.
+          </label>
+        </div>
 
-      <div class="terms">
-        <input type="checkbox" id="agree" required>
-        <label for="agree">
-          I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>
-        </label>
-      </div>
-
-      <button type="submit" class="btn-register">Create Account</button>
-
-      <div class="divider">
-        <span>OR</span>
-      </div>
-
-      <div class="social-register">
-        <button type="button" class="social-btn" title="Sign up with Google">
-          <i class="fab fa-google"></i>
+        <!-- Submit -->
+        <button type="submit" class="auth-btn-submit" id="registerSubmitBtn">
+          <i class="fas fa-user-plus"></i>
+          Create Free Account
         </button>
-        <button type="button" class="social-btn" title="Sign up with Facebook">
-          <i class="fab fa-facebook"></i>
+
+      </form>
+
+      <!-- Divider -->
+      <div class="auth-divider"><span>or sign up with</span></div>
+
+      <!-- Social -->
+      <div class="auth-social-row">
+        <button type="button" class="auth-social-btn google" id="googleRegisterBtn">
+          <i class="fab fa-google"></i> Google
         </button>
-        <button type="button" class="social-btn" title="Sign up with GitHub">
-          <i class="fab fa-github"></i>
+        <button type="button" class="auth-social-btn facebook" id="facebookRegisterBtn">
+          <i class="fab fa-facebook-f"></i> Facebook
+        </button>
+        <button type="button" class="auth-social-btn github" id="githubRegisterBtn">
+          <i class="fab fa-github"></i> GitHub
         </button>
       </div>
 
-      <p class="login-link">
-        Already have an account? <a href="/login">Login here</a>
-      </p>
-    </form>
+      <!-- Switch -->
+      <div class="auth-switch">
+        Already have an account?
+        <a href="/login">Sign in instead &rarr;</a>
+      </div>
+
+    </div>
   </div>
+
+  <script>
+    function makeToggle(btnId, inputId, iconId) {
+      const btn = document.getElementById(btnId);
+      const input = document.getElementById(inputId);
+      const icon = document.getElementById(iconId);
+      btn.addEventListener('click', () => {
+        const show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        icon.className = show ? 'fas fa-eye-slash' : 'fas fa-eye';
+      });
+    }
+    makeToggle('toggleRegPwd', 'reg-password', 'regPwdIcon');
+    makeToggle('toggleConfirmPwd', 'reg-confirm-password', 'confirmPwdIcon');
+
+    // Password strength
+    const pwdInput      = document.getElementById('reg-password');
+    const pwdStrength   = document.getElementById('pwdStrength');
+    const strengthBar   = document.getElementById('strengthBar');
+    const strengthLabel = document.getElementById('strengthLabel');
+    const levels  = ['', 'Weak', 'Fair', 'Good', 'Strong ✓'];
+    const colors  = ['', '#ef4444', '#f59e0b', '#10b981', '#0066ff'];
+    pwdInput.addEventListener('input', () => {
+      const val = pwdInput.value;
+      if (!val) { pwdStrength.classList.remove('visible'); return; }
+      pwdStrength.classList.add('visible');
+      let score = 0;
+      if (val.length >= 8)          score++;
+      if (/[A-Z]/.test(val))        score++;
+      if (/[0-9]/.test(val))        score++;
+      if (/[^A-Za-z0-9]/.test(val)) score++;
+      strengthBar.setAttribute('data-level', score);
+      strengthLabel.textContent = levels[score] || '';
+      strengthLabel.style.color = colors[score] || '#9ca3af';
+    });
+  </script>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>

@@ -11,9 +11,9 @@
 
 <!-- Breadcrumb -->
 <nav class="page-breadcrumb" aria-label="breadcrumb">
-  <a href="{{ url_for('admin_dashboard') }}">Home</a>
+  <a href="{{ url_for('admin_bp.admin_dashboard') }}">Home</a>
   <span class="sep">/</span>
-  <a href="{{ url_for('admin_users') }}">User</a>
+  <a href="{{ url_for('admin_bp.admin_users') }}">User</a>
   <span class="sep">/</span>
   <span class="current">Add</span>
 </nav>
@@ -35,7 +35,7 @@
   </div>
   {% endif %}
 
-  <form id="addUserForm" method="POST" action="{{ url_for('add_user') }}" enctype="multipart/form-data">
+  <form id="addUserForm" method="POST" action="{{ url_for('admin_bp.add_user') }}" enctype="multipart/form-data">
 
     <!-- Profile Photo Upload -->
     <div class="form-group">
@@ -88,7 +88,7 @@
     </div>
 
     <div class="add-actions">
-      <a href="{{ url_for('admin_users') }}" class="btn-modal-cancel">
+      <a href="{{ url_for('admin_bp.admin_users') }}" class="btn-modal-cancel">
         <i class="fa fa-arrow-left"></i> Cancel
       </a>
       <button type="submit" class="btn-modal-submit">
