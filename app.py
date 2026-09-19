@@ -1,12 +1,9 @@
-import json
 from flask import Flask
 from config import Config
 from extensions import db, migrate
 from front import front_bp
 from api import api_bp
 from admin import admin_bp
-
-
 
 
 app = Flask(__name__)
