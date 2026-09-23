@@ -3,7 +3,7 @@
    Aesthetic: Light & Clean Modern Design
 ============================================================ */
 
-@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Syne:wght@400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap');
 
 /* ---------- CSS Variables ---------- */
 :root {
@@ -33,8 +33,8 @@
 
   --radius: 6px;
   --radius-lg: 12px;
-  --font-display: 'Orbitron', sans-serif;
-  --font-body: 'Syne', sans-serif;
+  --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
 
   --transition: 0.25s cubic-bezier(0.4,0,0.2,1);
@@ -50,9 +50,12 @@ body {
   color: var(--text-100);
   font-family: var(--font-body);
   font-size: 15px;
-  line-height: 1.7;
+  line-height: 1.6;
   min-height: 100vh;
   overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 /* Scrollbar */
@@ -67,8 +70,8 @@ img { max-width: 100%; display: block; }
 h1,h2,h3,h4,h5,h6 {
   font-family: var(--font-display);
   font-weight: 700;
-  letter-spacing: 0.03em;
-  line-height: 1.2;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
 }
 
 .mono { font-family: var(--font-mono); }
@@ -151,14 +154,87 @@ h1,h2,h3,h4,h5,h6 {
 .cart-badge {
   position: absolute;
   top: -6px; right: -6px;
-  background: var(--accent);
+  background: #ff3b30;
   color: #fff;
   font-size: 0.65rem;
-  font-weight: 700;
-  width: 18px; height: 18px;
-  border-radius: 50%;
+  font-weight: 800;
+  min-width: 19px; height: 19px;
+  padding: 0 4px;
+  border-radius: 10px;
   display: flex; align-items: center; justify-content: center;
-  font-family: var(--font-mono);
+  font-family: var(--font-display);
+  border: 2px solid var(--surface);
+  box-shadow: 0 2px 6px rgba(255, 59, 48, 0.4);
+  transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.cart-badge.pop {
+  animation: badgePop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.cart-bump {
+  animation: cartBump 0.5s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes cartBump {
+  0% { transform: scale(1); }
+  25% { transform: scale(1.3) rotate(-12deg); border-color: var(--neon); color: var(--neon); }
+  50% { transform: scale(1.25) rotate(10deg); border-color: var(--neon); color: var(--neon); }
+  75% { transform: scale(1.1) rotate(-5deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+
+@keyframes badgePop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.5); background: #ff1e10; }
+  100% { transform: scale(1); }
+}
+
+/* Flying item animation clone */
+.flying-cart-item {
+  position: fixed;
+  z-index: 999999;
+  border-radius: 50%;
+  pointer-events: none;
+  box-shadow: 0 8px 24px rgba(0, 102, 255, 0.45);
+  border: 2px solid #ffffff;
+  background: #ffffff;
+  object-fit: cover;
+  transition: none;
+}
+
+/* Cart Toast notification */
+.cart-toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: rgba(15, 23, 42, 0.95);
+  backdrop-filter: blur(12px);
+  color: #ffffff;
+  padding: 0.85rem 1.25rem;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  z-index: 999999;
+  transform: translateY(30px);
+  opacity: 0;
+  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cart-toast.show {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.cart-toast i {
+  color: #10b981;
+  font-size: 1.1rem;
 }
 
 .navbar-toggler { border: 1px solid var(--border); padding: 4px 8px; }
@@ -417,21 +493,88 @@ h1,h2,h3,h4,h5,h6 {
 }
 
 .product-card .product-price {
-  font-size: 1.3rem;
-  margin-bottom: 1rem;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--neon);
+  margin-bottom: 0.75rem;
 }
 
-.product-card .btn-primary {
-  background: var(--neon);
-  border: none;
-  color: #1a1a1a;
-  font-weight: 600;
+/* ---------- Product Card Action Buttons ---------- */
+.product-card-btns {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.btn-view-product {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
   width: 100%;
+  padding: 0.55rem 1rem;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text-200) !important;
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 600;
+  border-radius: var(--radius);
+  text-decoration: none !important;
+  transition: all var(--transition);
 }
 
-.product-card .btn-primary:hover {
-  background: var(--blue);
-  color: white;
+.btn-view-product:hover {
+  background: rgba(0, 102, 255, 0.08);
+  border-color: var(--neon);
+  color: var(--neon) !important;
+  transform: translateY(-1px);
+}
+
+.btn-view-product i {
+  font-size: 0.85rem;
+  transition: transform var(--transition);
+}
+
+.btn-view-product:hover i {
+  transform: scale(1.15);
+}
+
+.btn-add-cart {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  width: 100%;
+  padding: 0.6rem 1rem;
+  background: var(--neon);
+  border: 1px solid transparent;
+  color: #ffffff !important;
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  font-weight: 700;
+  border-radius: var(--radius);
+  text-decoration: none !important;
+  box-shadow: 0 4px 14px rgba(0, 102, 255, 0.25);
+  transition: all var(--transition);
+}
+
+.btn-add-cart:hover {
+  background: #0052cc;
+  box-shadow: 0 6px 20px rgba(0, 102, 255, 0.4);
+  transform: translateY(-2px);
+  color: #ffffff !important;
+}
+
+.btn-add-cart i {
+  font-size: 0.85rem;
+  transition: transform var(--transition);
+}
+
+.btn-add-cart:hover i {
+  transform: scale(1.15);
 }
 
 /* ---------- Section Titles ---------- */

@@ -16,9 +16,11 @@
             href="{{url_for('front_bp.contact')}}">Contact</a></li>
       </ul>
       <div class="d-flex align-items-center gap-2 mt-3 mt-lg-0">
-        <a href="{{url_for('front_bp.login')}}" class="navbar-icon-btn" title="Account"><i class="fa fa-user"></i></a>
-        <a href="{{url_for('front_bp.cart')}}" class="navbar-icon-btn" title="Cart">
+        <a href="{{url_for('front_bp.cart')}}" class="navbar-icon-btn cart-nav-btn" title="Cart" id="navCartBtn">
           <i class="fa fa-shopping-cart"></i>
+          <span class="cart-badge {% if cart_count and cart_count > 0 %}has-items{% endif %}" id="navCartBadge">
+            {{ cart_count if cart_count and cart_count > 0 else 0 }}
+          </span>
         </a>
       </div>
     </div>

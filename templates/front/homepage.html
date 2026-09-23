@@ -187,8 +187,14 @@
             <div class="product-name">{{ product.name }}</div>
             <div class="product-specs">{{ product.category }}</div>
             <div class="product-price">${{ product.price }}</div>
-            <a class="btn btn-primary btn-sm" href="{{ url_for('front_bp.product_detail',product_id=product.id)}}">View
-              Product</a>
+            <div class="product-card-btns">
+              <a class="btn-view-product" href="{{ url_for('front_bp.product_detail', product_id=product.id) }}">
+                <i class="fa fa-eye"></i> View Product
+              </a>
+              <a class="btn-add-cart" href="{{ url_for('front_bp.cart', product_id=product.id) }}">
+                <i class="fa fa-shopping-cart"></i> Add to Cart
+              </a>
+            </div>
           </div>
         </div>
         {% endfor %}

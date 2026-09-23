@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>500 — Internal Server Error | TechNova</title>
+
+  <!-- Google Fonts & FontAwesome -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Orbitron:wght@700;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <!-- Base & 500 Stylesheets -->
+  <link rel="stylesheet" href="/static/style/main.css" />
+  <link rel="stylesheet" href="../../static/style/main.css" />
+  <link rel="stylesheet" href="/static/style/error/500error.css" />
+  <link rel="stylesheet" href="../../static/style/error/500error.css" />
+</head>
+<body>
+
+  <div class="error-page-wrapper">
+    <div class="error-card">
+      
+      <!-- Brand Header -->
+      <a href="/" class="brand-header" title="Return to TechNova">
+        <div class="brand-icon">
+          <i class="fa-solid fa-bolt"></i>
+        </div>
+        <div>TECH<span>NOVA</span></div>
+      </a>
+
+      <!-- Status Pill -->
+      <div>
+        <div class="status-pill">
+          <span class="pulse-dot-red"></span>
+          <span>HTTP 500 &bull; Internal Core Anomaly</span>
+        </div>
+      </div>
+
+      <!-- Reactor Core Visual -->
+      <div class="reactor-visual" aria-hidden="true">
+        <div class="core-ring"></div>
+        <div class="reactor-core">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+      </div>
+
+      <!-- Error Code Display -->
+      <div class="code-display">
+        <h1 class="big-code">500</h1>
+      </div>
+
+      <!-- Main Message -->
+      <h2 class="error-title">Internal System Anomaly</h2>
+      <p class="error-desc">
+        Our server reactor encountered an unexpected thermal spike or internal glitch. 
+        Automated recovery bots are currently stabilizing the cluster and restoring equilibrium.
+      </p>
+
+      <!-- Subsystems Health Card -->
+      <div class="subsystems-box">
+        <div class="subsystems-title">
+          <span><i class="fa-solid fa-server"></i> Node Subsystem Status</span>
+          <span style="font-size:0.75rem; color:#ff5252;">Failover Active</span>
+        </div>
+        <div class="subsystems-list">
+          <div class="subsystem-row">
+            <span class="subsystem-name">Application Cluster</span>
+            <span class="badge-rebooting">
+              <i class="fa-solid fa-arrows-rotate fa-spin"></i> Auto-restarting
+            </span>
+          </div>
+          <div class="subsystem-row">
+            <span class="subsystem-name">Database Core</span>
+            <span class="badge-healthy">
+              <i class="fa-solid fa-check"></i> Operational (Safe)
+            </span>
+          </div>
+          <div class="subsystem-row">
+            <span class="subsystem-name">Payment Security Vault</span>
+            <span class="badge-healthy">
+              <i class="fa-solid fa-shield-halved"></i> Encrypted & Protected
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="error-actions">
+        <button id="reloadBtn" class="btn-crimson-primary" onclick="handleReload()">
+          <i class="fa-solid fa-arrows-rotate" id="reloadIcon"></i>
+          <span id="reloadText">Reload Node</span>
+        </button>
+
+        <a href="/" class="btn-cyber-outline">
+          <i class="fa-solid fa-house"></i>
+          <span>Return Home</span>
+        </a>
+      </div>
+
+      <!-- Incident Telemetry Footer -->
+      <div class="incident-footer">
+        <span><i class="fa-solid fa-hashtag"></i> Incident: <strong id="incidentId" style="color:#f3f4f6;">INC-500-SRV</strong></span>
+        <span><i class="fa-solid fa-clock"></i> <span id="timestampVal">Auto-logged</span></span>
+        <span><i class="fa-solid fa-robot"></i> Self-Healing: Active</span>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // Dynamic incident ID
+      var incEl = document.getElementById('incidentId');
+      if (incEl) {
+        var randomHex = Math.random().toString(16).substring(2, 8).toUpperCase();
+        incEl.textContent = 'INC-500-' + randomHex;
+      }
+
+      var timeEl = document.getElementById('timestampVal');
+      if (timeEl) {
+        var now = new Date();
+        timeEl.textContent = now.toTimeString().split(' ')[0] + ' UTC';
+      }
+
+      window.handleReload = function () {
+        var btn = document.getElementById('reloadBtn');
+        var icon = document.getElementById('reloadIcon');
+        var text = document.getElementById('reloadText');
+        if (icon) icon.classList.add('fa-spin');
+        if (text) text.textContent = 'Reconnecting...';
+        setTimeout(function () {
+          window.location.reload();
+        }, 400);
+      };
+    })();
+  </script>
+</body>
+</html>

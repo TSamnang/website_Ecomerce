@@ -425,6 +425,11 @@
   justify-content: center;
 }
 
+.product-grid.list-mode .product-card .product-card-btns {
+  flex-direction: row;
+  max-width: 320px;
+}
+
 /* ── No results ── */
 .no-results {
   grid-column: 1 / -1;

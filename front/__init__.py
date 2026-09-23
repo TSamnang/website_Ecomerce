@@ -1,6 +1,18 @@
-from flask import Blueprint
+import json
+from flask import Blueprint, request
 
 front_bp = Blueprint('front_bp', __name__, template_folder='templates')
+
+
+@front_bp.context_processor
+def inject_cart_count():
+    cart_list = request.cookies.get('cart_list')
+    try:
+        cart_list = json.loads(cart_list) if cart_list else []
+        total_items = sum(int(item.get('qty', 1)) for item in cart_list)
+    except Exception:
+        total_items = 0
+    return dict(cart_count=total_items)
 
 from . import home
 from . import product

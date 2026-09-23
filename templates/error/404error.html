@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>404 — Page Not Found | TechNova</title>
+
+  <!-- Google Fonts & FontAwesome -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Orbitron:wght@700;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <!-- Base & 404 Stylesheets -->
+  <link rel="stylesheet" href="/static/style/main.css" />
+  <link rel="stylesheet" href="../../static/style/main.css" />
+  <link rel="stylesheet" href="/static/style/error/404error.css" />
+  <link rel="stylesheet" href="../../static/style/error/404error.css" />
+</head>
+<body>
+
+  <div class="error-page-wrapper">
+    <div class="error-card">
+      
+      <!-- Brand Header -->
+      <a href="/" class="brand-header" title="Return to TechNova">
+        <div class="brand-icon">
+          <i class="fa-solid fa-bolt"></i>
+        </div>
+        <div>TECH<span>NOVA</span></div>
+      </a>
+
+      <!-- Status Pill -->
+      <div>
+        <div class="status-pill">
+          <span class="pulse-dot-cyan"></span>
+          <span>HTTP 404 &bull; Signal Lost In Space</span>
+        </div>
+      </div>
+
+      <!-- Orbital Radar Visual -->
+      <div class="radar-visual" aria-hidden="true">
+        <div class="radar-ring radar-ring-1"></div>
+        <div class="radar-ring radar-ring-2"></div>
+        <div class="radar-sweep"></div>
+        <i class="fa-solid fa-satellite-dish satellite-icon"></i>
+      </div>
+
+      <!-- Error Code Display -->
+      <div class="code-display">
+        <h1 class="big-code">404</h1>
+      </div>
+
+      <!-- Main Message -->
+      <h2 class="error-title">Lost in the Cyber Void</h2>
+      <p class="error-desc">
+        The coordinates you entered could not be resolved. The requested page might have drifted into 
+        deep space, been decommissioned, or never existed in this sector.
+      </p>
+
+      <!-- Quick Exploration Hub -->
+      <div class="suggestions-box">
+        <div class="suggestions-label">
+          <i class="fa-solid fa-compass"></i>
+          <span>Suggested Navigation Waypoints</span>
+        </div>
+        <div class="suggestions-grid">
+          <a href="{{ url_for('front_bp.products') if url_for is defined else '/products' }}" class="suggestion-chip">
+            <i class="fa-solid fa-laptop"></i>
+            <span>Products</span>
+          </a>
+          <a href="{{ url_for('front_bp.cart') if url_for is defined else '/cart' }}" class="suggestion-chip">
+            <i class="fa-solid fa-cart-shopping"></i>
+            <span>My Cart</span>
+          </a>
+          <a href="{{ url_for('front_bp.about_us') if url_for is defined else '/about_us' }}" class="suggestion-chip">
+            <i class="fa-solid fa-circle-info"></i>
+            <span>About Us</span>
+          </a>
+          <a href="{{ url_for('front_bp.contact') if url_for is defined else '/contact' }}" class="suggestion-chip">
+            <i class="fa-solid fa-headset"></i>
+            <span>Support</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="error-actions">
+        <a href="/" class="btn-cyan-primary">
+          <i class="fa-solid fa-house"></i>
+          <span>Return Home</span>
+        </a>
+
+        <button type="button" class="btn-cyber-outline" onclick="history.back()">
+          <i class="fa-solid fa-arrow-left"></i>
+          <span>Previous Page</span>
+        </button>
+      </div>
+
+      <!-- Coordinates Telemetry Footer -->
+      <div class="sector-coords">
+        <span><i class="fa-solid fa-location-crosshairs"></i> Sector: 0x404_VOID</span>
+        <span><i class="fa-solid fa-wifi"></i> Signal: Disconnected (0 dBm)</span>
+        <span><i class="fa-solid fa-shield-halved"></i> Grid: Secure</span>
+      </div>
+
+    </div>
+  </div>
+
+</body>
+</html>

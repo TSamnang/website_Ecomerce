@@ -1,7 +1,8 @@
 from front import front_bp
-from flask import render_template, request, redirect, url_for
+from flask import render_template, request, redirect, url_for, current_app
 import json
 from helper import calc_totals
+from product import get_product_by_id
 
 
 @front_bp.route('/payment', methods=['GET', 'POST'])
@@ -29,16 +30,16 @@ def payment():
     )
 
 
-@front_bp.post('/complete_order')
+@front_bp.route('/complete_order', methods=['GET', 'POST'])
 def complete_order():
     import requests
 
-    fname = request.form.get('fname', '')
-    lname = request.form.get('lname', '')
-    address = request.form.get('address', '')
-    city = request.form.get('city', '')
-    zip_code = request.form.get('zip', '')
-    payment_method = request.form.get('payment_method', '')
+    fname = request.form.get('fname') or request.args.get('fname', '')
+    lname = request.form.get('lname') or request.args.get('lname', '')
+    address = request.form.get('address') or request.args.get('address', '')
+    city = request.form.get('city') or request.args.get('city', '')
+    zip_code = request.form.get('zip') or request.args.get('zip', '')
+    payment_method = request.form.get('payment_method') or request.args.get('payment_method', 'KHQR')
 
     # Load cart from cookies
     cart_list = request.cookies.get('cart_list')
@@ -61,36 +62,49 @@ def complete_order():
 
     cart_text = "\n".join(cart_items_text) if cart_items_text else "  No items"
 
-    # Send notify to telegram
-    bot_token = "8637111288:AAGJsNI3dQk6B85myk3nX2B0Vw3KhezYKHA"
-    url = f"https://api.telegram.org/bot{bot_token}/sendMessage"
+    # Read credentials directly from .env
+    import os
+    from dotenv import load_dotenv
+    load_dotenv(override=True)
+    bot_token = os.getenv("TELEGRAM_BOT_TOKEN")
+    chat_id = os.getenv("TELEGRAM_CHAT_ID")
 
-    message = {}
-    message['header'] = f"🛒 <b>New Order</b>\n"
-    message['name'] = f"👤 Name: {fname} {lname}\n"
-    message['address'] = f"📍 Address: {address}\n"
-    message['city_zip'] = f"🏙 City: {city} {zip_code}\n"
-    message['payment'] = f"💳 Payment: KHQR\n"
-    message['cart'] = f"🧺 Cart:\n{cart_text}\n"
-    message['total'] = f"💰 Total: ${total:.2f}\n"
+    if bot_token:
+        url = f"https://api.telegram.org/bot{bot_token}/sendMessage"
 
-    message_text = "\n".join(message.values())
+        message = {}
+        message['header'] = f"🛒 <b>New Order</b>\n"
+        message['name'] = f"👤 Name: {fname} {lname}\n"
+        message['address'] = f"📍 Address: {address}\n"
+        message['city_zip'] = f"🏙 City: {city} {zip_code}\n"
+        message['payment'] = f"💳 Payment: KHQR\n"
+        message['cart'] = f"🧺 Cart:\n{cart_text}\n"
+        message['total'] = f"💰 Total: ${total:.2f}\n"
 
-    payload = {
-        "text": message_text,
-        "parse_mode": "HTML",
-        "chat_id": "@SV26_TechNova",
-        "disable_web_page_preview": False,
-        "disable_notification": False,
-        "reply_to_message_id": None
-    }
-    headers = {
-        "accept": "application/json",
-        "User-Agent": "Telegram Bot SDK - (https://github.com/irazasyed/telegram-bot-sdk)",
-        "content-type": "application/json"
-    }
+        message_text = "\n".join(message.values())
 
-    response = requests.post(url, json=payload, headers=headers)
+        payload = {
+            "text": message_text,
+            "parse_mode": "HTML",
+            "chat_id": chat_id,
+            "disable_web_page_preview": False,
+            "disable_notification": False,
+            "reply_to_message_id": None
+        }
+        headers = {
+            "accept": "application/json",
+            "User-Agent": "Telegram Bot SDK - (https://github.com/irazasyed/telegram-bot-sdk)",
+            "content-type": "application/json"
+        }
+
+        try:
+            tele_resp = requests.post(url, json=payload, headers=headers, timeout=10)
+            if not tele_resp.ok:
+                current_app.logger.error(f"Telegram API error ({tele_resp.status_code}): {tele_resp.text}")
+                print(f"[Telegram Notification Failed] {tele_resp.status_code}: {tele_resp.text}")
+        except Exception as e:
+            current_app.logger.error(f"Failed to send Telegram notification: {e}")
+            print(f"[Telegram Exception] {e}")
 
     response = redirect(url_for('front_bp.products'))
     response.set_cookie('cart_list', '', expires=0)

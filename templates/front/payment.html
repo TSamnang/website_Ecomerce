@@ -30,10 +30,16 @@
         <p>Once you complete the transfer, click <strong>Confirm Payment</strong> below to finish your order.</p>
       </div>
 
-      <div class="payment-actions">
-        <a href="{{url_for('front_bp.complete_order')}}" class="btn-confirm">Confirm Payment</a>
-        <a href="{{url_for('front_bp.checkout')}}" class="btn-cancel">Cancel & Go Back</a>
-      </div>
+      <form action="{{ url_for('front_bp.complete_order') }}" method="POST" class="payment-actions">
+        <input type="hidden" name="fname" value="{{ fname }}">
+        <input type="hidden" name="lname" value="{{ lname }}">
+        <input type="hidden" name="address" value="{{ address }}">
+        <input type="hidden" name="city" value="{{ city }}">
+        <input type="hidden" name="zip" value="{{ zip_code }}">
+        <input type="hidden" name="payment_method" value="{{ payment_method or 'KHQR' }}">
+        <button type="submit" class="btn-confirm">Confirm Payment</button>
+        <a href="{{ url_for('front_bp.checkout') }}" class="btn-cancel">Cancel & Go Back</a>
+      </form>
 
       <div class="secure-badge">
         <i class="fas fa-shield-alt" style="color: var(--neon); font-size: 0.95rem;"></i>

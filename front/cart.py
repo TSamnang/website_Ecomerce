@@ -1,5 +1,5 @@
 from front import front_bp
-from flask import render_template, request, redirect, url_for, make_response
+from flask import render_template, request, redirect, url_for, make_response, jsonify
 from product import products as pr, get_product_by_id
 import json
 from helper import calc_totals
@@ -36,11 +36,7 @@ def cart():
         ]
 
         response = redirect(url_for('front_bp.cart'))
-        response.set_cookie(
-            'cart_list',
-            json.dumps(raw_cart)
-        )
-
+        response.set_cookie('cart_list', json.dumps(raw_cart), path='/')
         return response
 
     # Save raw cart (id + qty only)
@@ -71,11 +67,7 @@ def cart():
         )
     )
 
-    response.set_cookie(
-        'cart_list',
-        json.dumps(raw_cart)
-    )
-
+    response.set_cookie('cart_list', json.dumps(raw_cart), path='/')
     return response
 
 @front_bp.route('/remove-from-cart/<product_id>')
@@ -84,7 +76,7 @@ def remove_from_cart(product_id):
     cart_list = json.loads(cart_list) if cart_list else []
     cart_list = [item for item in cart_list if str(item['id']) != str(product_id)]
     response = redirect(url_for('front_bp.cart'))
-    response.set_cookie('cart_list', json.dumps(cart_list))
+    response.set_cookie('cart_list', json.dumps(cart_list), path='/')
     return response
 
 @front_bp.route('/update-qty/<product_id>/<action>')
@@ -99,5 +91,38 @@ def update_qty(product_id, action):
                 item['qty'] = max(1, item['qty'] - 1)
             break
     response = redirect(url_for('front_bp.cart'))
-    response.set_cookie('cart_list', json.dumps(cart_list))
+    response.set_cookie('cart_list', json.dumps(cart_list), path='/')
     return response
+
+
+@front_bp.post('/api/add-to-cart')
+def add_to_cart_api():
+    data = request.get_json(silent=True) or request.form
+    product_id = data.get('product_id')
+    try:
+        qty = max(1, int(data.get('qty', 1)))
+    except (ValueError, TypeError):
+        qty = 1
+
+    cart_list = request.cookies.get('cart_list')
+    try:
+        cart_list = json.loads(cart_list) if cart_list else []
+    except Exception:
+        cart_list = []
+
+    if product_id:
+        found = False
+        for item in cart_list:
+            if str(item.get('id')) == str(product_id):
+                item['qty'] = int(item.get('qty', 1)) + qty
+                found = True
+                break
+        if not found:
+            cart_list.append({'id': str(product_id), 'qty': qty})
+
+    raw_cart = [{'id': str(item['id']), 'qty': int(item['qty'])} for item in cart_list]
+    total_qty = sum(item['qty'] for item in raw_cart)
+
+    resp = jsonify({'success': True, 'cart_count': total_qty, 'product_id': product_id})
+    resp.set_cookie('cart_list', json.dumps(raw_cart), path='/')
+    return resp

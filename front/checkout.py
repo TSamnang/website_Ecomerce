@@ -2,6 +2,7 @@ from front import front_bp
 import json
 from flask import render_template, request
 from product import get_product_by_id
+from helper import calc_totals
 
 
 @front_bp.route('/checkout')

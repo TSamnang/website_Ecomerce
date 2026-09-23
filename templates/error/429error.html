@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>429 — Too Many Requests | TechNova</title>
+
+  <!-- Google Fonts & FontAwesome -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Orbitron:wght@700;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <!-- Base & 429 Stylesheets -->
+  <link rel="stylesheet" href="/static/style/main.css" />
+  <link rel="stylesheet" href="../../static/style/main.css" />
+  <link rel="stylesheet" href="/static/style/error/429error.css" />
+  <link rel="stylesheet" href="../../static/style/error/429error.css" />
+</head>
+<body>
+
+  <div class="error-page-wrapper">
+    <div class="error-card">
+      
+      <!-- Brand Header -->
+      <a href="/" class="brand-header" title="Return to TechNova">
+        <div class="brand-icon">
+          <i class="fa-solid fa-bolt"></i>
+        </div>
+        <div>TECH<span>NOVA</span></div>
+      </a>
+
+      <!-- Status Pill -->
+      <div>
+        <div class="status-pill">
+          <span class="pulse-dot"></span>
+          <span>HTTP 429 &bull; Rate Limit Exceeded</span>
+        </div>
+      </div>
+
+      <!-- Tachometer Speedometer Visual -->
+      <div class="gauge-visual" aria-hidden="true">
+        <div class="gauge-arc"></div>
+        <div class="gauge-needle"></div>
+        <div class="gauge-center"></div>
+      </div>
+
+      <!-- Error Code Display -->
+      <div class="code-display">
+        <h1 class="big-code">429</h1>
+      </div>
+
+      <!-- Main Message -->
+      <h2 class="error-title">Whoa, Slow Down!</h2>
+      <p class="error-desc">
+        Our security shield detected too many requests from your IP address in a short time frame. 
+        We've paused incoming queries temporarily to safeguard system stability.
+      </p>
+
+      <!-- Cooldown & Progress Box -->
+      <div class="countdown-box">
+        <div class="countdown-header">
+          <div class="countdown-title">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+            <span>Cooling Down Protection Shield</span>
+          </div>
+          <div class="countdown-value">
+            <span id="countdown">30</span>s remaining
+          </div>
+        </div>
+
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div class="countdown-note">
+          <span>Auto-retry ready soon</span>
+          <span id="statusMessage">Status: Throttled</span>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="error-actions">
+        <button id="retryBtn" class="btn-cyber-primary" disabled onclick="handleRetry()">
+          <i class="fa-solid fa-arrows-rotate" id="retryIcon"></i>
+          <span id="retryText">Retry in 30s</span>
+        </button>
+
+        <a href="/" class="btn-cyber-outline">
+          <i class="fa-solid fa-house"></i>
+          <span>Return Home</span>
+        </a>
+      </div>
+
+      <!-- Diagnostics Toggle -->
+      <div>
+        <button type="button" class="diagnostics-toggle" id="diagToggle" onclick="toggleDiagnostics()">
+          <i class="fa-solid fa-terminal"></i>
+          <span id="diagToggleText">Show Technical Telemetry</span>
+          <i class="fa-solid fa-chevron-down" id="diagArrow"></i>
+        </button>
+
+        <div class="diagnostics-panel" id="diagPanel">
+          <div class="diagnostics-grid">
+            <div class="diag-item">
+              <span class="diag-label">Error Code</span>
+              <span class="diag-val">HTTP_429_TOO_MANY_REQUESTS</span>
+            </div>
+            <div class="diag-item">
+              <span class="diag-label">Mitigation Rule</span>
+              <span class="diag-val">Sliding Window Limiter</span>
+            </div>
+            <div class="diag-item">
+              <span class="diag-label">Cooldown Interval</span>
+              <span class="diag-val">30 Seconds</span>
+            </div>
+            <div class="diag-item">
+              <span class="diag-label">Ray ID / Trace</span>
+              <span class="diag-val" id="traceId">TN-849204A</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Interactive Logic -->
+  <script>
+    (function () {
+      var totalTime = 30;
+      var timeLeft = totalTime;
+      var countdownEl = document.getElementById('countdown');
+      var progressFill = document.getElementById('progressFill');
+      var retryBtn = document.getElementById('retryBtn');
+      var retryText = document.getElementById('retryText');
+      var retryIcon = document.getElementById('retryIcon');
+      var statusMsg = document.getElementById('statusMessage');
+
+      // Random Trace ID generator
+      var traceEl = document.getElementById('traceId');
+      if (traceEl) {
+        var randomHex = Math.random().toString(16).substring(2, 10).toUpperCase();
+        traceEl.textContent = 'TN-' + randomHex + '-LIMIT';
+      }
+
+      var timer = setInterval(function () {
+        timeLeft--;
+        if (timeLeft <= 0) {
+          clearInterval(timer);
+          timeLeft = 0;
+          if (countdownEl) countdownEl.textContent = '0';
+          if (progressFill) progressFill.style.width = '0%';
+          if (retryBtn) {
+            retryBtn.disabled = false;
+            retryText.textContent = 'Retry Now';
+          }
+          if (statusMsg) {
+            statusMsg.textContent = 'Status: Ready to reconnect';
+            statusMsg.style.color = '#00d2ff';
+          }
+        } else {
+          if (countdownEl) countdownEl.textContent = timeLeft;
+          var percentage = (timeLeft / totalTime) * 100;
+          if (progressFill) progressFill.style.width = percentage + '%';
+          if (retryText) retryText.textContent = 'Retry in ' + timeLeft + 's';
+        }
+      }, 1000);
+
+      window.handleRetry = function () {
+        if (retryIcon) retryIcon.classList.add('fa-spin');
+        if (retryText) retryText.textContent = 'Connecting...';
+        setTimeout(function () {
+          window.location.reload();
+        }, 400);
+      };
+
+      window.toggleDiagnostics = function () {
+        var panel = document.getElementById('diagPanel');
+        var arrow = document.getElementById('diagArrow');
+        var text = document.getElementById('diagToggleText');
+        if (!panel) return;
+        var isOpen = panel.classList.contains('open');
+        if (isOpen) {
+          panel.classList.remove('open');
+          arrow.className = 'fa-solid fa-chevron-down';
+          text.textContent = 'Show Technical Telemetry';
+        } else {
+          panel.classList.add('open');
+          arrow.className = 'fa-solid fa-chevron-up';
+          text.textContent = 'Hide Technical Telemetry';
+        }
+      };
+    })();
+  </script>
+</body>
+</html>
