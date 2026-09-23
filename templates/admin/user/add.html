@@ -36,6 +36,8 @@
   {% endif %}
 
   <form id="addUserForm" method="POST" action="{{ url_for('admin_bp.add_user') }}" enctype="multipart/form-data">
+    <!-- CSRF token -->
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
     <!-- Profile Photo Upload -->
     <div class="form-group">

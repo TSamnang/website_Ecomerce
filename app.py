@@ -5,6 +5,7 @@ from front import front_bp
 from api import api_bp
 from admin import admin_bp
 from security_notify import send_security_alert
+from extensions import csrf
 
 
 app = Flask(__name__)
@@ -14,6 +15,7 @@ db.init_app(app)
 migrate.init_app(app, db)
 
 limiter.init_app(app)
+csrf.init_app(app)
 
 # load model
 import models

@@ -30,6 +30,8 @@
   </div>
 
   <form id="editUserForm" method="POST" action="{{ url_for('admin_bp.update_user') }}" enctype="multipart/form-data">
+    <!-- CSRF token -->
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <input type="hidden" name="user_id" value="{{ user.user_id }}">
 
     <!-- Profile Photo Upload -->

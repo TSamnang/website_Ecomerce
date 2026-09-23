@@ -42,14 +42,16 @@
 
       <!-- Form -->
       <form method="POST" action="{{ url_for('admin_bp.admin_do_login') }}" id="adminLoginForm">
+        <!-- CSRF token -->
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
         <!-- Username -->
         <div class="al-field">
           <label class="al-label" for="admin-username">Username</label>
           <div class="al-input-wrap">
             <i class="fas fa-user al-input-icon"></i>
-            <input type="text" id="admin-username" name="username" class="al-input" placeholder="admin"
-              required autocomplete="username" />
+            <input type="text" id="admin-username" name="username" class="al-input" placeholder="admin" required
+              autocomplete="username" />
           </div>
         </div>
 
