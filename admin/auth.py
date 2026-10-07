@@ -7,7 +7,7 @@ from security_notify import send_security_alert
 
 
 @admin_bp.get('/login')
-@limiter.limit("10 per minute")
+@limiter.limit("5 per minute")
 def admin_login():
     module = 'login'
     return render_template('admin/admin_login.html', module=module)

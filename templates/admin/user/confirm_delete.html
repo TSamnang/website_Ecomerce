@@ -47,6 +47,8 @@
       <i class="fa fa-arrow-left"></i> Cancel
     </a>
     <form method="POST" action="{{ url_for('admin_bp.delete_user') }}" style="display:inline;">
+      <!-- CSRF token -->
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <input type="hidden" name="user_id" value="{{ user.user_id }}">
       <button type="submit" class="btn-modal-delete">
         <i class="fa fa-trash"></i> Yes, Delete

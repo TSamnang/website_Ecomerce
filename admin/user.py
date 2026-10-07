@@ -1,15 +1,16 @@
 from admin import admin_bp
 from flask import render_template, session, redirect, url_for, request
 from helper import login_required
-from extensions import db
+from extensions import db, limiter
 from sqlalchemy import text
 from werkzeug.security import generate_password_hash
-from helper import save_user_images, _delete_user_images
+from helper import save_user_images, _delete_user_images, get_user_id
 from sqlalchemy.exc import IntegrityError
 from models import User
 
 
 @admin_bp.route('/user')
+@limiter.limit("10 per minute", key_func=get_user_id)
 @login_required
 def admin_users():
     sql = text("SELECT * FROM user")

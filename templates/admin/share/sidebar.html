@@ -31,6 +31,13 @@
       User
     </a>
 
+    <div class="sidebar-section-label">Monitoring</div>
+
+    <a href="{{ url_for('admin_bp.admin_error_log') }}" class="sidebar-nav-link {{ 'active' if module in ['error_log', 'Error_Log'] }}">
+      <i class="fa fa-shield-halved"></i>
+      Error_Log
+    </a>
+
 
   </nav>
 

@@ -1,0 +1,339 @@
+{% extends 'admin/master.html' %}
+
+{% block title %}Error_Log — TechNova Admin{% endblock %}
+{% block page_title %}Error_Log{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="/static/admin/style/error_log.css?v=1.0">
+{% endblock %}
+
+{% block content %}
+
+<!-- ── Breadcrumb ── -->
+<nav class="errorlog-breadcrumb" aria-label="breadcrumb">
+  <a href="{{ url_for('admin_bp.admin_dashboard') }}"><i class="fa fa-home"></i> Home</a>
+  <span class="sep">/</span>
+  <span class="current">Error_Log</span>
+</nav>
+
+<!-- ── Header ── -->
+<div class="errorlog-header-wrap">
+  <div>
+    <h1 class="errorlog-title">
+      <i class="fa fa-shield-halved"></i> Error_Log
+    </h1>
+    <p class="errorlog-subtitle">
+      Real-time security logs, HTTP 429 Rate Limit violations, and system error events.
+    </p>
+  </div>
+  <div class="errorlog-header-actions">
+    <button type="button" class="btn-filter-reset" onclick="window.location.reload();">
+      <i class="fa fa-rotate"></i> Refresh
+    </button>
+    {% if logs | length > 0 %}
+    <button type="button" class="btn-danger-clear" data-bs-toggle="modal" data-bs-target="#clearAllModal">
+      <i class="fa fa-trash-can"></i> Clear All Logs
+    </button>
+    {% endif %}
+  </div>
+</div>
+
+<!-- ── Stats Overview ── -->
+<div class="errorlog-stats-grid">
+  <!-- Rate Limit Violations (429) -->
+  <div class="errorlog-stat-card">
+    <div class="errorlog-stat-icon danger">
+      <i class="fa fa-gauge-high"></i>
+    </div>
+    <div class="errorlog-stat-info">
+      <span class="errorlog-stat-label">Rate Limit (429)</span>
+      <span class="errorlog-stat-val">{{ ratelimit_logs }}</span>
+    </div>
+  </div>
+
+  <!-- Unique Offending IPs -->
+  <div class="errorlog-stat-card">
+    <div class="errorlog-stat-icon warning">
+      <i class="fa fa-network-wired"></i>
+    </div>
+    <div class="errorlog-stat-info">
+      <span class="errorlog-stat-label">Unique IPs</span>
+      <span class="errorlog-stat-val">{{ unique_ips }}</span>
+    </div>
+  </div>
+
+  <!-- Today's Incidents -->
+  <div class="errorlog-stat-card">
+    <div class="errorlog-stat-icon neon">
+      <i class="fa fa-calendar-day"></i>
+    </div>
+    <div class="errorlog-stat-info">
+      <span class="errorlog-stat-label">Today's Incidents</span>
+      <span class="errorlog-stat-val">{{ today_logs }}</span>
+    </div>
+  </div>
+
+  <!-- Total Logged Events -->
+  <div class="errorlog-stat-card">
+    <div class="errorlog-stat-icon cyan">
+      <i class="fa fa-database"></i>
+    </div>
+    <div class="errorlog-stat-info">
+      <span class="errorlog-stat-label">Total Events</span>
+      <span class="errorlog-stat-val">{{ total_logs }}</span>
+    </div>
+  </div>
+</div>
+
+<!-- ── Search & Filter Toolbar ── -->
+<div class="errorlog-toolbar">
+  <form method="GET" action="{{ url_for('admin_bp.admin_error_log') }}" class="errorlog-filter-form">
+    <div class="errorlog-search-box">
+      <i class="fa fa-magnifying-glass"></i>
+      <input type="text" name="q" value="{{ search or '' }}" placeholder="Search by IP, endpoint, error...">
+    </div>
+
+    <select name="status" class="errorlog-select">
+      <option value="">All Statuses</option>
+      <option value="429" {{ 'selected' if status_filter == '429' }}>429 (Rate Limit)</option>
+      <option value="500" {{ 'selected' if status_filter == '500' }}>500 (Internal Error)</option>
+    </select>
+
+    <button type="submit" class="btn-filter-apply">
+      <i class="fa fa-filter"></i> Filter
+    </button>
+
+    {% if search or status_filter %}
+    <a href="{{ url_for('admin_bp.admin_error_log') }}" class="btn-filter-reset">
+      <i class="fa fa-xmark"></i> Reset
+    </a>
+    {% endif %}
+  </form>
+</div>
+
+<!-- ── Logs Table Card ── -->
+<div class="errorlog-table-card">
+  <div class="errorlog-table-responsive">
+    <table class="errorlog-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Timestamp</th>
+          <th>User</th>
+          <th>IP Address</th>
+          <th>Method</th>
+          <th>Endpoint</th>
+          <th>Status</th>
+          <th>Error Details</th>
+          <th>User Agent</th>
+          <th style="text-align: right;">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in logs %}
+        <tr>
+          <td><span class="id-badge">#{{ log.id }}</span></td>
+          <td>
+            <div class="time-cell">
+              <i class="fa fa-clock"></i>
+              {{ log.created_at.strftime('%Y-%m-%d %H:%M:%S') if log.created_at else '—' }}
+            </div>
+          </td>
+          <td>
+            {% if log.user_id %}
+            <span class="badge" style="display:inline-flex; align-items:center; gap:5px; background: rgba(59, 130, 246, 0.15); color: #3b82f6; border: 1px solid rgba(59, 130, 246, 0.3); padding: 3px 8px; border-radius: 6px; font-size: 0.78rem; font-weight: 600;">
+              <i class="fa fa-user"></i> User #{{ log.user_id }}
+            </span>
+            {% else %}
+            <span class="badge" style="display:inline-flex; align-items:center; gap:5px; background: rgba(148, 163, 184, 0.12); color: #94a3b8; border: 1px solid rgba(148, 163, 184, 0.2); padding: 3px 8px; border-radius: 6px; font-size: 0.78rem; font-weight: 500;">
+              <i class="fa fa-user-secret"></i> Guest
+            </span>
+            {% endif %}
+          </td>
+          <td>
+            <span class="ip-badge">
+              <i class="fa fa-laptop-code"></i> {{ log.ip_address or 'Unknown' }}
+            </span>
+          </td>
+          <td>
+            <span class="method-badge {{ log.method }}">{{ log.method or 'GET' }}</span>
+          </td>
+          <td>
+            <span class="endpoint-cell" title="{{ log.endpoint }}">{{ log.endpoint or '/' }}</span>
+          </td>
+          <td>
+            {% if log.status_code == 429 %}
+            <span class="status-badge ratelimit">
+              <span class="pulse-dot"></span> 429 Rate Limit
+            </span>
+            {% elif log.status_code == 500 %}
+            <span class="status-badge servererror">
+              <span class="pulse-dot"></span> 500 Server Error
+            </span>
+            {% else %}
+            <span class="status-badge ratelimit">
+              {{ log.status_code }} {{ log.error_type }}
+            </span>
+            {% endif %}
+          </td>
+          <td>
+            <div class="desc-cell" title="{{ log.description }}">
+              {{ log.description or log.error_type }}
+            </div>
+          </td>
+          <td>
+            <div class="desc-cell" style="max-width: 160px;" title="{{ log.user_agent }}">
+              {{ log.user_agent or '—' }}
+            </div>
+          </td>
+          <td style="text-align: right;">
+            <div class="log-actions justify-content-end">
+              <!-- View Detail Modal Button -->
+              <button type="button" class="btn-log-action detail" title="View details"
+                      onclick="showLogDetails({{ log.to_dict() | tojson | forceescape }})">
+                <i class="fa fa-eye"></i>
+              </button>
+
+              <!-- Delete Single Log Form -->
+              <form method="POST" action="{{ url_for('admin_bp.delete_error_log', log_id=log.id) }}" style="display:inline;"
+                    onsubmit="return confirm('Delete error log #{{ log.id }}?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn-log-action delete" title="Delete record">
+                  <i class="fa fa-trash"></i>
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="10">
+            <div class="errorlog-empty">
+              <div class="empty-shield">
+                <i class="fa fa-shield-check"></i>
+              </div>
+              <h4>No Error Logs Recorded</h4>
+              <p>
+                {% if search or status_filter %}
+                No error logs match your search criteria. Try clearing the filter.
+                {% else %}
+                No rate limit violations or error incidents have been recorded yet. System is safe and operating smoothly.
+                {% endif %}
+              </p>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="errorlog-table-footer">
+    <span>Showing <strong>{{ logs | length }}</strong> recorded incident{{ 's' if logs | length != 1 else '' }}</span>
+    <span class="text-muted"><i class="fa fa-server"></i> Table: <code>errorlog</code></span>
+  </div>
+</div>
+
+
+<!-- ── Modal: Log Detail ── -->
+<div class="modal fade" id="logDetailModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content log-modal-box">
+      <div class="log-modal-header">
+        <h5><i class="fa fa-circle-info text-primary"></i> Incident Log Details</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-0" id="logDetailBody">
+        <!-- Dynamically injected via JavaScript -->
+      </div>
+      <div class="modal-footer" style="border-top:1px solid var(--border-card); background: var(--bg-card-2);">
+        <button type="button" class="btn-admin outline sm" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Modal: Clear All Confirmation ── -->
+<div class="modal fade" id="clearAllModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content log-modal-box">
+      <div class="log-modal-header">
+        <h5 style="color:var(--danger);"><i class="fa fa-triangle-exclamation"></i> Confirm Clear All</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-4 text-center">
+        <div style="width:50px;height:50px;border-radius:50%;background:var(--danger-dim);color:var(--danger);display:inline-flex;align-items:center;justify-content:center;font-size:1.5rem;margin-bottom:1rem;">
+          <i class="fa fa-trash"></i>
+        </div>
+        <h5 class="fw-bold mb-2">Delete All Error Logs?</h5>
+        <p class="text-muted mb-0 font-size-sm">
+          This will permanently purge all recorded Rate Limit and system error logs from table <code>errorlog</code>. This action cannot be reversed.
+        </p>
+      </div>
+      <div class="modal-footer" style="border-top:1px solid var(--border-card); background: var(--bg-card-2); justify-content: space-between;">
+        <button type="button" class="btn-admin outline sm" data-bs-dismiss="modal">Cancel</button>
+        <form method="POST" action="{{ url_for('admin_bp.clear_error_logs') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn-danger-clear">
+            <i class="fa fa-trash-can"></i> Yes, Purge All Logs
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+function showLogDetails(log) {
+  const body = document.getElementById('logDetailBody');
+  body.innerHTML = `
+    <div class="log-detail-row">
+      <span class="log-detail-key">Log ID</span>
+      <span class="log-detail-val">#${log.id}</span>
+    </div>
+    <div class="log-detail-row">
+      <span class="log-detail-key">Timestamp</span>
+      <span class="log-detail-val">${log.created_at || '—'}</span>
+    </div>
+    <div class="log-detail-row">
+      <span class="log-detail-key">Status Code</span>
+      <span class="log-detail-val"><span class="badge ${log.status_code === 429 ? 'bg-danger' : 'bg-warning'}">${log.status_code}</span></span>
+    </div>
+    <div class="log-detail-row">
+      <span class="log-detail-key">Error Type</span>
+      <span class="log-detail-val fw-bold">${log.error_type}</span>
+    </div>
+    <div class="log-detail-row">
+      <span class="log-detail-key">User</span>
+      <span class="log-detail-val ${log.user_id && log.user_id !== 'Guest' ? 'text-info fw-bold' : 'text-muted'}">${log.user_id && log.user_id !== 'Guest' ? '<i class="fa fa-user"></i> User #' + log.user_id : '<i class="fa fa-user-secret"></i> Guest (Unauthenticated)'}</span>
+    </div>
+    <div class="log-detail-row">
+      <span class="log-detail-key">Client IP</span>
+      <span class="log-detail-val text-primary fw-bold">${log.ip_address}</span>
+    </div>
+    <div class="log-detail-row">
+      <span class="log-detail-key">HTTP Method</span>
+      <span class="log-detail-val"><span class="badge bg-secondary">${log.method}</span></span>
+    </div>
+    <div class="log-detail-row">
+      <span class="log-detail-key">Endpoint</span>
+      <span class="log-detail-val">${log.endpoint}</span>
+    </div>
+    <div class="log-detail-row">
+      <span class="log-detail-key">Description</span>
+      <span class="log-detail-val text-danger">${log.description || 'N/A'}</span>
+    </div>
+    <div class="log-detail-row">
+      <span class="log-detail-key">User-Agent</span>
+      <span class="log-detail-val" style="font-size:0.75rem;">${log.user_agent || 'N/A'}</span>
+    </div>
+  `;
+
+  const modal = new bootstrap.Modal(document.getElementById('logDetailModal'));
+  modal.show();
+}
+</script>
+{% endblock %}
