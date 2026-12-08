@@ -1,5 +1,6 @@
 from front import front_bp
-from product import get_product_by_id
+from extensions import db
+from models import Product
 import os
 from werkzeug.utils import secure_filename
 from PIL import Image
@@ -13,10 +14,11 @@ THUMB_MAX_SIZE = (400, 400)   # max dimension for thumbnail
 THUMB_QUALITY  = 80           # JPEG quality (80 = 80% quality → ~60-80% smaller)
 
 def calc_totals(cart_list):
-    subtotal = sum(
-        get_product_by_id(item['id'])['price'] * item['qty']
-        for item in cart_list
-    )
+    subtotal = 0.0
+    for item in cart_list:
+        product = get_product_by_id(item.get('id'))
+        if product:
+            subtotal += product['price'] * int(item.get('qty', 1))
     tax = 0.00
     total = round(subtotal, 2)
     return subtotal, tax, total
@@ -90,3 +92,24 @@ def login_required(view):
 
 def get_user_id():
     return session.get("user_id")
+
+def get_username():
+    return session.get("username")
+
+
+def get_all_products():
+    return [p.to_dict() for p in Product.query.all()]
+
+
+def get_product_by_id(product_id):
+    try:
+        pid = int(product_id)
+    except (ValueError, TypeError):
+        return None
+    product = db.session.get(Product, pid)
+    return product.to_dict() if product else None
+
+
+def get_product_by_category(category):
+    rows = Product.query.filter_by(category=category).all()
+    return [p.to_dict() for p in rows]

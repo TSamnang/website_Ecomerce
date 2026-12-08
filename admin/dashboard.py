@@ -1,7 +1,6 @@
 from admin import admin_bp
-from product import products as pr
+from helper import get_all_products, login_required, get_user_id
 from flask import render_template, session, redirect, url_for
-from helper import login_required, get_user_id
 from extensions import limiter
 
 
@@ -12,4 +11,4 @@ def admin_dashboard():
     module = 'dashboard'
     if not session['is_login']:
         return redirect(url_for('admin_bp.admin_login'))
-    return render_template('admin/dashboard/index.html', module=module, products=pr)
+    return render_template('admin/dashboard/index.html', module=module, products=get_all_products())

@@ -22,6 +22,7 @@ def admin_error_log():
         query = query.filter(
             or_(
                 ErrorLog.user_id.ilike(f"%{search}%"),
+                ErrorLog.username.ilike(f"%{search}%"),
                 ErrorLog.ip_address.ilike(f"%{search}%"),
                 ErrorLog.endpoint.ilike(f"%{search}%"),
                 ErrorLog.error_type.ilike(f"%{search}%"),

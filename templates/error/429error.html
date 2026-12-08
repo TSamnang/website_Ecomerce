@@ -65,7 +65,7 @@
             <span>Cooling Down Protection Shield</span>
           </div>
           <div class="countdown-value">
-            <span id="countdown">30</span>s remaining
+            <span id="countdown">60</span>s remaining
           </div>
         </div>
 
@@ -83,7 +83,7 @@
       <div class="error-actions">
         <button id="retryBtn" class="btn-cyber-primary" disabled onclick="handleRetry()">
           <i class="fa-solid fa-arrows-rotate" id="retryIcon"></i>
-          <span id="retryText">Retry in 30s</span>
+          <span id="retryText">Retry in 60s</span>
         </button>
 
         <a href="/" class="btn-cyber-outline">
@@ -112,7 +112,7 @@
             </div>
             <div class="diag-item">
               <span class="diag-label">Cooldown Interval</span>
-              <span class="diag-val">30 Seconds</span>
+              <span class="diag-val">60 Seconds</span>
             </div>
             <div class="diag-item">
               <span class="diag-label">Ray ID / Trace</span>
@@ -128,7 +128,7 @@
   <!-- Interactive Logic -->
   <script>
     (function () {
-      var totalTime = 30;
+      var totalTime = 60;
       var timeLeft = totalTime;
       var countdownEl = document.getElementById('countdown');
       var progressFill = document.getElementById('progressFill');

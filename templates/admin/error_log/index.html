@@ -4,7 +4,7 @@
 {% block page_title %}Error_Log{% endblock %}
 
 {% block head %}
-<link rel="stylesheet" href="/static/admin/style/error_log.css?v=1.0">
+<link rel="stylesheet" href="/static/admin/style/error_log.css?v=1.2">
 {% endblock %}
 
 {% block content %}
@@ -134,18 +134,28 @@
         <tr>
           <td><span class="id-badge">#{{ log.id }}</span></td>
           <td>
-            <div class="time-cell">
+            <div class="time-cell" title="{{ log.created_at.strftime('%Y-%m-%d %H:%M:%S') if log.created_at else '—' }}">
               <i class="fa fa-clock"></i>
-              {{ log.created_at.strftime('%Y-%m-%d %H:%M:%S') if log.created_at else '—' }}
+              <div class="time-stacked">
+                <span class="time-hour">{{ log.created_at.strftime('%H:%M:%S') if log.created_at else '—' }}</span>
+                <span class="time-date">{{ log.created_at.strftime('%Y-%m-%d') if log.created_at else '' }}</span>
+              </div>
             </div>
           </td>
           <td>
-            {% if log.user_id %}
-            <span class="badge" style="display:inline-flex; align-items:center; gap:5px; background: rgba(59, 130, 246, 0.15); color: #3b82f6; border: 1px solid rgba(59, 130, 246, 0.3); padding: 3px 8px; border-radius: 6px; font-size: 0.78rem; font-weight: 600;">
-              <i class="fa fa-user"></i> User #{{ log.user_id }}
-            </span>
+            {% if log.user_id or log.username %}
+            <div class="user-badge-group">
+              <span class="badge-user-id" title="User ID: {{ log.user_id or '—' }}">
+                <i class="fa fa-id-badge"></i> #{{ log.user_id or '—' }}
+              </span>
+              {% if log.username %}
+              <span class="badge-user-name" title="Username: {{ log.username }}">
+                <i class="fa fa-user"></i> {{ log.username }}
+              </span>
+              {% endif %}
+            </div>
             {% else %}
-            <span class="badge" style="display:inline-flex; align-items:center; gap:5px; background: rgba(148, 163, 184, 0.12); color: #94a3b8; border: 1px solid rgba(148, 163, 184, 0.2); padding: 3px 8px; border-radius: 6px; font-size: 0.78rem; font-weight: 500;">
+            <span class="badge-guest">
               <i class="fa fa-user-secret"></i> Guest
             </span>
             {% endif %}
@@ -182,7 +192,7 @@
             </div>
           </td>
           <td>
-            <div class="desc-cell" style="max-width: 160px;" title="{{ log.user_agent }}">
+            <div class="ua-cell" title="{{ log.user_agent }}">
               {{ log.user_agent or '—' }}
             </div>
           </td>
@@ -307,8 +317,12 @@ function showLogDetails(log) {
       <span class="log-detail-val fw-bold">${log.error_type}</span>
     </div>
     <div class="log-detail-row">
-      <span class="log-detail-key">User</span>
-      <span class="log-detail-val ${log.user_id && log.user_id !== 'Guest' ? 'text-info fw-bold' : 'text-muted'}">${log.user_id && log.user_id !== 'Guest' ? '<i class="fa fa-user"></i> User #' + log.user_id : '<i class="fa fa-user-secret"></i> Guest (Unauthenticated)'}</span>
+      <span class="log-detail-key">User ID</span>
+      <span class="log-detail-val ${log.user_id && log.user_id !== 'Guest' ? 'text-primary fw-bold' : 'text-muted'}">${log.user_id && log.user_id !== 'Guest' ? '<i class="fa fa-id-badge"></i> #' + log.user_id : '<i class="fa fa-user-secret"></i> Guest (Unauthenticated)'}</span>
+    </div>
+    <div class="log-detail-row">
+      <span class="log-detail-key">Username</span>
+      <span class="log-detail-val ${log.username ? 'text-success fw-bold' : 'text-muted'}">${log.username ? '<i class="fa fa-user"></i> ' + log.username : '—'}</span>
     </div>
     <div class="log-detail-row">
       <span class="log-detail-key">Client IP</span>

@@ -1,8 +1,7 @@
 from front import front_bp
 from flask import render_template, request, redirect, url_for, current_app
 import json
-from helper import calc_totals
-from product import get_product_by_id
+from helper import calc_totals, get_product_by_id
 
 
 @front_bp.route('/payment', methods=['GET', 'POST'])

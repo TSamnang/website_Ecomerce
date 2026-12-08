@@ -1,8 +1,7 @@
 from front import front_bp
 from flask import render_template, request, redirect, url_for, make_response, jsonify
-from product import products as pr, get_product_by_id
 import json
-from helper import calc_totals
+from helper import calc_totals, get_product_by_id
 
 
 
@@ -39,21 +38,25 @@ def cart():
         response.set_cookie('cart_list', json.dumps(raw_cart), path='/')
         return response
 
-    # Save raw cart (id + qty only)
-    raw_cart = [
-        {'id': item['id'], 'qty': item['qty']}
-        for item in cart_list
-    ]
-
-    # Map display data
+    # Map display data and drop any deleted/missing products
+    valid_cart = []
     for item in cart_list:
-        product = get_product_by_id(item['id'])
+        product = get_product_by_id(item.get('id'))
+        if not product:
+            continue
 
         item['image'] = product['image']
         item['name'] = product['name']
         item['price'] = product['price']
         item['category'] = product['category']
         item['description'] = product['description']
+        valid_cart.append(item)
+
+    cart_list = valid_cart
+    raw_cart = [
+        {'id': item['id'], 'qty': item['qty']}
+        for item in cart_list
+    ]
 
     subtotal, tax, total = calc_totals(raw_cart)
 

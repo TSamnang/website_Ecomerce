@@ -11,6 +11,8 @@ app.config.from_object(Config)
 db.init_app(app)
 migrate.init_app(app, db)
 
+
+
 limiter.init_app(app)
 csrf.init_app(app)
 
@@ -22,9 +24,6 @@ cors.init_app(app, resources={
 # load model
 import models
 from models import ErrorLog
-
-with app.app_context():
-    db.create_all()
 
 app.register_blueprint(front_bp, url_prefix='/')
 
@@ -42,15 +41,23 @@ def ratelimit_handler(e):
     user_id = session.get("user_id")
     username = session.get("username")
 
+    desc_detail = getattr(e, "description", str(e))
+    if user_id:
+        user_info = f"User ID: {user_id} ({username})" if username else f"User ID: {user_id}"
+        log_desc = f"{user_info} - {desc_detail}"
+    else:
+        log_desc = desc_detail
+
     try:
         err_log = ErrorLog(
             user_id=str(user_id) if user_id else None,
+            username=str(username) if username else None,
             ip_address=request.remote_addr,
             endpoint=request.path,
             method=request.method,
             status_code=429,
             error_type="Rate Limit Exceeded",
-            description=f"User ID: {user_id} - " + getattr(e, "description", str(e)) if user_id else getattr(e, "description", str(e)),
+            description=log_desc,
             user_agent=request.headers.get("User-Agent", "")[:500]
         )
         db.session.add(err_log)
@@ -62,11 +69,11 @@ def ratelimit_handler(e):
 
     alert_details = {
         "User ID": user_id if user_id else "Guest (Unauthenticated)",
-        "Username": username,
+        "Username": username if username else "N/A",
         "IP Address": request.remote_addr,
         "Path": request.path,
         "Method": request.method,
-        "Details": getattr(e, "description", str(e)),
+        "Details": desc_detail,
     }
 
     send_security_alert("Rate Limit Exceeded (HTTP 429)", alert_details)
@@ -76,8 +83,12 @@ def ratelimit_handler(e):
 
 @app.errorhandler(500)
 def internal_server_error(e):
+    user_id = session.get("user_id")
+    username = session.get("username")
     try:
         err_log = ErrorLog(
+            user_id=str(user_id) if user_id else None,
+            username=str(username) if username else None,
             ip_address=request.remote_addr,
             endpoint=request.path,
             method=request.method,
@@ -95,6 +106,8 @@ def internal_server_error(e):
     send_security_alert(
         "Internal Server Error (HTTP 500)",
         {
+            "User ID": user_id if user_id else "Guest (Unauthenticated)",
+            "Username": username if username else "N/A",
             "IP Address": request.remote_addr,
             "Path": request.path,
             "Method": request.method,
