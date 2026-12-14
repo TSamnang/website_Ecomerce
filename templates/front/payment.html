@@ -73,9 +73,9 @@
       <div class="payment-instructions">
         <p>Please scan the KHQR code above with your mobile banking app.</p>
         {% if khqr and khqr.configured and khqr.can_verify %}
-        <p>This page checks Bakong automatically every few seconds, or click <strong>Confirm Payment</strong> once transferred.</p>
+        <p>This page checks Bakong automatically every few seconds and will complete your order as soon as payment is confirmed.</p>
         {% else %}
-        <p>Once you complete the transfer, click <strong>Confirm Payment</strong> below to submit your order.</p>
+        <p>Automatic Bakong payment verification requires <code>BAKONG_ACCOUNT_ID</code> and <code>BAKONG_TOKEN</code> in <code>.env</code>.</p>
         {% endif %}
       </div>
 
@@ -90,7 +90,6 @@
         <input type="hidden" name="zip" value="{{ zip_code }}">
         <input type="hidden" name="payment_method" value="KHQR">
         <input type="hidden" name="khqr_md5" id="khqrMd5Input" value="{{ khqr.md5 if khqr and khqr.md5 else '' }}">
-        <button type="submit" class="btn-confirm">Confirm Payment</button>
         <a href="{{ url_for('front_bp.checkout') }}" class="btn-cancel">Cancel &amp; Go Back</a>
       </form>
 

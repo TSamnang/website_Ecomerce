@@ -1,5 +1,5 @@
 from front import front_bp
-from flask import render_template, request, redirect, url_for, current_app, jsonify, session
+from flask import render_template, request, redirect, url_for, current_app, jsonify, session, flash
 from datetime import datetime
 import json
 import os
@@ -128,17 +128,20 @@ def complete_order():
 
     customer_name = f"{fname} {lname}".strip() or "Guest Customer"
 
-    # Server-side Bakong KHQR verification if MD5 & token are present
-    initial_payment_status = "pending"
-    initial_order_status = "pending"
-    timeline_note = f"Order placed online via {payment_method}"
+    # Enforce server-side Bakong KHQR verification (no manual confirmation bypass)
+    expected_md5 = (session.get('pending_khqr_md5') or '').strip()
+    if not khqr_md5 or (expected_md5 and khqr_md5 != expected_md5):
+        flash("Payment session expired or invalid. Please try again.", "warning")
+        return redirect(url_for('front_bp.checkout'))
 
-    if payment_method == "KHQR" and khqr_md5:
-        verify_res = verify_khqr_payment(khqr_md5)
-        if verify_res.get("paid"):
-            initial_payment_status = "paid"
-            initial_order_status = "confirmed"
-            timeline_note = f"Paid & verified automatically via Bakong KHQR (MD5: {khqr_md5[:10]}...)"
+    verify_res = verify_khqr_payment(khqr_md5)
+    if not verify_res.get("paid"):
+        flash("Payment has not been confirmed by Bakong KHQR yet.", "warning")
+        return redirect(url_for('front_bp.checkout'))
+
+    initial_payment_status = "paid"
+    initial_order_status = "confirmed"
+    timeline_note = f"Paid & verified automatically via Bakong KHQR (MD5: {khqr_md5[:10]}...)"
 
     # Persist Order + OrderItems + initial status timeline & deduct inventory
     order = Order(
