@@ -15,6 +15,7 @@
 
     <div class="checkout-container">
       <form id="checkout-form" class="checkout-section" action="{{url_for('front_bp.payment')}}" method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <h2 class="section-title"><i class="fas fa-map-marker-alt"></i> Shipping Address</h2>
         <div class="form-row">
           <div>
@@ -26,6 +27,16 @@
             <input type="text" class="form-control" id="lname" name="lname" placeholder="Doe" required>
           </div>
         </div>
+        <div class="form-row">
+          <div>
+            <label for="email" class="form-label">Email Address</label>
+            <input type="email" class="form-control" id="email" name="email" placeholder="john@example.com">
+          </div>
+          <div>
+            <label for="phone" class="form-label">Phone Number</label>
+            <input type="text" class="form-control" id="phone" name="phone" placeholder="+855 12 345 678" required>
+          </div>
+        </div>
         <div class="mb-3">
           <label for="address" class="form-label">Address</label>
           <input type="text" class="form-control" id="address" name="address" placeholder="123 Main Street" required>
@@ -35,12 +46,18 @@
             <label for="city" class="form-label">City</label>
             <input type="text" class="form-control" id="city" name="city" placeholder="New York" required>
           </div>
-        </div>
-        <div class="form-row">
           <div>
             <label for="zip" class="form-label">ZIP Code</label>
             <input type="text" class="form-control" id="zip" name="zip" placeholder="10001" required>
           </div>
+        </div>
+        <div class="mb-3">
+          <label for="payment_method" class="form-label">Payment Method</label>
+          <select class="form-control" id="payment_method" name="payment_method">
+            <option value="KHQR">KHQR (Scan QR to Pay)</option>
+            <option value="Cash on Delivery">Cash on Delivery (COD)</option>
+            <option value="Bank Transfer">Bank Transfer</option>
+          </select>
         </div>
       </form>
 

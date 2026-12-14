@@ -1,0 +1,338 @@
+{% extends 'admin/master.html' %}
+
+{% block title %}Order {{ order.order_number }} — {{ site.store_name if site and site.store_name else 'TechNova' }} Admin{% endblock %}
+{% block page_title %}Order {{ order.order_number }}{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="/static/admin/style/user/users.css">
+<link rel="stylesheet" href="/static/admin/style/user/edit.css">
+<link rel="stylesheet" href="/static/admin/style/products.css">
+<link rel="stylesheet" href="/static/admin/style/orders.css">
+{% endblock %}
+
+{% block content %}
+
+<!-- Breadcrumb -->
+<nav class="page-breadcrumb" aria-label="breadcrumb">
+  <a href="{{ url_for('admin_bp.admin_dashboard') }}">Home</a>
+  <span class="sep">/</span>
+  <a href="{{ url_for('admin_bp.admin_orders') }}">Orders</a>
+  <span class="sep">/</span>
+  <span class="current">{{ order.order_number }}</span>
+</nav>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for category, message in messages %}
+  <div class="order-alert {{ 'success' if category == 'success' else 'error' }}">
+    <i class="fa {{ 'fa-circle-check' if category == 'success' else 'fa-circle-exclamation' }}"></i>
+    {{ message }}
+  </div>
+  {% endfor %}
+{% endwith %}
+
+<!-- Header + Quick Actions -->
+<div class="order-detail-header">
+  <div>
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+      <h1 class="users-page-title mb-0">
+        <i class="fa fa-receipt"></i> {{ order.order_number }}
+      </h1>
+      <span class="order-badge {{ order.status }}">{{ order.status }}</span>
+      <span class="pay-badge {{ order.payment_status }}">Payment: {{ order.payment_status }}</span>
+    </div>
+    <div class="order-sub-text mt-1">
+      Placed on {{ order.created_at.strftime('%B %d, %Y at %H:%M') }} · via {{ order.payment_method }}
+    </div>
+  </div>
+
+  <div class="order-detail-actions">
+    {% if order.payment_status != 'paid' and order.status not in ['cancelled', 'refunded'] %}
+    <form method="POST" action="{{ url_for('admin_bp.admin_order_mark_paid', order_id=order.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn-order-success">
+        <i class="fa fa-circle-check"></i> Confirm Payment
+      </button>
+    </form>
+    {% endif %}
+
+    {% if order.next_action %}
+    <form method="POST" action="{{ url_for('admin_bp.admin_order_advance', order_id=order.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn-order-primary">
+        <i class="fa fa-forward-step"></i> {{ order.next_action[1] }}
+      </button>
+    </form>
+    {% endif %}
+
+    <a href="{{ url_for('admin_bp.admin_order_invoice', order_id=order.id) }}" target="_blank" class="btn-order-outline">
+      <i class="fa fa-print"></i> Print Invoice
+    </a>
+    <a href="{{ url_for('admin_bp.admin_orders') }}" class="btn-order-outline">
+      <i class="fa fa-arrow-left"></i> All Orders
+    </a>
+  </div>
+</div>
+
+<!-- Real-World Fulfillment Stepper -->
+{% set pipeline = [
+  ('pending', 'Order Placed', 'fa-clock'),
+  ('confirmed', 'Confirmed', 'fa-circle-check'),
+  ('processing', 'Packing', 'fa-box-open'),
+  ('shipped', 'Shipped', 'fa-truck-fast'),
+  ('delivered', 'Delivered', 'fa-flag-checkered')
+] %}
+{% set stage_order = {'pending': 0, 'confirmed': 1, 'processing': 2, 'shipped': 3, 'delivered': 4} %}
+<div class="order-stepper-card">
+  {% if order.status in ['cancelled', 'refunded'] %}
+  <div class="d-flex align-items-center gap-3">
+    <span class="order-badge {{ order.status }}" style="font-size:0.86rem; padding:0.45rem 0.9rem;">
+      <i class="fa {{ 'fa-ban' if order.status == 'cancelled' else 'fa-rotate-left' }}"></i>
+      Order {{ order.status | title }}
+    </span>
+    <span class="order-sub-text">
+      {% if not order.stock_deducted %}
+      Product stock has been automatically restored to inventory.
+      {% else %}
+      Order closed.
+      {% endif %}
+    </span>
+  </div>
+  {% else %}
+  {% set cur_idx = stage_order.get(order.status, 0) %}
+  <div class="order-stepper">
+    {% for key, label, icon in pipeline %}
+    {% set idx = loop.index0 %}
+    <div class="order-step {{ 'done' if idx < cur_idx else ('current' if idx == cur_idx else '') }}">
+      <div class="order-step-circle">
+        <i class="fa {{ 'fa-check' if idx < cur_idx else icon }}"></i>
+      </div>
+      <div class="order-step-label">{{ label }}</div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
+
+<div class="row g-3">
+  <!-- Left Column: Items + Activity Timeline -->
+  <div class="col-lg-7">
+    <!-- Order Items -->
+    <div class="order-panel">
+      <h2 class="order-panel-title">
+        <i class="fa fa-boxes-stacked"></i> Order Items ({{ order.item_count }})
+      </h2>
+
+      <div class="table-responsive">
+        <table class="users-table">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Unit Price</th>
+              <th>Qty</th>
+              <th style="text-align:right;">Line Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in order.items %}
+            <tr>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  <img
+                    src="{{ item.product_image if item.product_image else url_for('static', filename='images/Defualt_pic.png') }}"
+                    alt="{{ item.product_name }}"
+                    class="product-thumb"
+                    onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/Defualt_pic.png') }}'">
+                  <div>
+                    <div class="user-name">{{ item.product_name }}</div>
+                    {% if item.product_id %}
+                    <div class="order-sub-text">SKU #{{ item.product_id }}</div>
+                    {% endif %}
+                  </div>
+                </div>
+              </td>
+              <td>${{ "%.2f"|format(item.unit_price) }}</td>
+              <td><strong>&times;{{ item.quantity }}</strong></td>
+              <td style="text-align:right;" class="price-cell">${{ "%.2f"|format(item.line_total) }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="mt-3 pt-3" style="border-top: 1px solid var(--bg-card-3); max-width: 300px; margin-left: auto;">
+        <div class="order-info-row">
+          <span class="order-info-label">Subtotal</span>
+          <span class="order-info-val">${{ "%.2f"|format(order.subtotal) }}</span>
+        </div>
+        <div class="order-info-row">
+          <span class="order-info-label">Shipping</span>
+          <span class="order-info-val">{{ 'Free' if order.shipping_fee == 0 else '$%.2f'|format(order.shipping_fee) }}</span>
+        </div>
+        <div class="order-info-row">
+          <span class="order-info-label">Tax</span>
+          <span class="order-info-val">${{ "%.2f"|format(order.tax) }}</span>
+        </div>
+        <div class="order-info-row pt-2 mt-1" style="border-top:1px solid var(--bg-card-3); font-size:1rem;">
+          <span class="order-info-label" style="color:var(--text-100); font-weight:700;">Total</span>
+          <span class="order-info-val" style="color:var(--neon); font-size:1.1rem;">${{ "%.2f"|format(order.total) }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Activity Timeline -->
+    <div class="order-panel">
+      <h2 class="order-panel-title">
+        <i class="fa fa-clock-rotate-left"></i> Order Timeline
+      </h2>
+      {% if order.history %}
+      <div class="order-timeline">
+        {% for entry in order.history %}
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div>
+            <div class="timeline-title">
+              {% if entry.from_status and entry.from_status != entry.to_status %}
+                Status changed: <span class="text-capitalize">{{ entry.from_status }}</span> &rarr; <span class="text-capitalize">{{ entry.to_status }}</span>
+              {% else %}
+                Status: <span class="text-capitalize">{{ entry.to_status }}</span>
+              {% endif %}
+            </div>
+            {% if entry.note %}
+            <div class="timeline-note">{{ entry.note }}</div>
+            {% endif %}
+            <div class="timeline-meta">
+              {{ entry.created_at.strftime('%Y-%m-%d %H:%M') }} · by {{ entry.changed_by or 'System' }}
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="order-sub-text">No status history recorded yet.</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Right Column: Process Order + Customer & Shipping -->
+  <div class="col-lg-5">
+    <!-- Process / Update Order -->
+    <div class="order-panel">
+      <h2 class="order-panel-title">
+        <i class="fa fa-sliders"></i> Process Order
+      </h2>
+
+      <form method="POST" action="{{ url_for('admin_bp.admin_order_update', order_id=order.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="orderStatus">Order Status</label>
+            <select class="form-control-admin" id="orderStatus" name="status">
+              {% for key, label in order_statuses %}
+              <option value="{{ key }}" {{ 'selected' if order.status == key }}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="paymentStatus">Payment Status</label>
+            <select class="form-control-admin" id="paymentStatus" name="payment_status">
+              {% for key, label in payment_statuses %}
+              <option value="{{ key }}" {{ 'selected' if order.payment_status == key }}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="orderCarrier">Shipping Carrier</label>
+            <input class="form-control-admin" id="orderCarrier" name="carrier"
+                   type="text" placeholder="e.g. J&T Express, DHL, Local"
+                   value="{{ order.carrier or '' }}">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="orderTracking">Tracking Number</label>
+            <input class="form-control-admin" id="orderTracking" name="tracking_number"
+                   type="text" placeholder="e.g. TRK-8829104"
+                   value="{{ order.tracking_number or '' }}">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="statusNote">Timeline Note (Optional)</label>
+          <input class="form-control-admin" id="statusNote" name="status_note"
+                 type="text" placeholder="e.g. Verified KHQR transfer ref #4592">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="adminNotes">Internal Admin Notes</label>
+          <textarea class="form-control-admin product-textarea" id="adminNotes" name="admin_notes"
+                    rows="3" placeholder="Private notes visible only to admins...">{{ order.admin_notes or '' }}</textarea>
+        </div>
+
+        <button type="submit" class="btn-order-primary w-100 justify-content-center">
+          <i class="fa fa-check"></i> Save Order Update
+        </button>
+      </form>
+    </div>
+
+    <!-- Customer & Shipping Card -->
+    <div class="order-panel">
+      <h2 class="order-panel-title">
+        <i class="fa fa-user"></i> Customer &amp; Shipping
+      </h2>
+      <div class="order-info-row">
+        <span class="order-info-label">Customer</span>
+        <span class="order-info-val">{{ order.customer_name }}</span>
+      </div>
+      <div class="order-info-row">
+        <span class="order-info-label">Phone</span>
+        <span class="order-info-val">{{ order.customer_phone or '—' }}</span>
+      </div>
+      <div class="order-info-row">
+        <span class="order-info-label">Email</span>
+        <span class="order-info-val">{{ order.customer_email or '—' }}</span>
+      </div>
+      <div class="order-info-row">
+        <span class="order-info-label">Address</span>
+        <span class="order-info-val">{{ order.shipping_address }}</span>
+      </div>
+      <div class="order-info-row">
+        <span class="order-info-label">City / ZIP</span>
+        <span class="order-info-val">{{ order.city }}{{ ' ' ~ order.zip_code if order.zip_code else '' }}</span>
+      </div>
+      <div class="order-info-row">
+        <span class="order-info-label">Payment Method</span>
+        <span class="order-info-val">{{ order.payment_method }}</span>
+      </div>
+      <div class="order-info-row">
+        <span class="order-info-label">Inventory State</span>
+        <span class="order-info-val">
+          {% if order.stock_deducted %}
+          <span class="stock-badge in-stock">Deducted</span>
+          {% else %}
+          <span class="stock-badge low-stock">Restocked</span>
+          {% endif %}
+        </span>
+      </div>
+    </div>
+
+    {% if order.status in ['cancelled', 'refunded'] %}
+    <div class="order-panel" style="border-color: rgba(244, 63, 94, 0.25);">
+      <h2 class="order-panel-title" style="color:#e11d48;">
+        <i class="fa fa-trash" style="color:#e11d48;"></i> Delete Closed Order
+      </h2>
+      <p class="order-sub-text mb-3">This order is {{ order.status }}. You may permanently delete it if it was a test or duplicate order.</p>
+      <form method="POST" action="{{ url_for('admin_bp.admin_order_delete', order_id=order.id) }}"
+            onsubmit="return confirm('Permanently delete order {{ order.order_number }}?');">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn-order-danger w-100 justify-content-center">
+          <i class="fa fa-trash"></i> Delete Permanently
+        </button>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}

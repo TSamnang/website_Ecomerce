@@ -3,7 +3,7 @@ from flask import render_template
 from sqlalchemy import func
 from extensions import db, limiter
 from helper import login_required, get_user_id
-from models import Product, Category, User, ErrorLog
+from models import Product, Category, User, ErrorLog, Order
 
 
 @admin_bp.route('/dashboard')
@@ -47,6 +47,16 @@ def admin_dashboard():
         for log in ErrorLog.query.order_by(ErrorLog.id.desc()).limit(4).all()
     ]
 
+    total_orders = Order.query.count()
+    pending_orders = Order.query.filter_by(status='pending').count()
+    order_revenue = (
+        db.session.query(func.coalesce(func.sum(Order.total), 0.0))
+        .filter(Order.status.notin_(['cancelled', 'refunded']))
+        .scalar()
+        or 0.0
+    )
+    recent_orders = Order.query.order_by(Order.created_at.desc(), Order.id.desc()).limit(5).all()
+
     return render_template(
         'admin/dashboard/index.html',
         module='dashboard',
@@ -62,4 +72,8 @@ def admin_dashboard():
         admin_users=admin_users,
         error_count=error_count,
         recent_logs=recent_logs,
+        total_orders=total_orders,
+        pending_orders=pending_orders,
+        order_revenue=round(order_revenue, 2),
+        recent_orders=recent_orders,
     )

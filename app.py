@@ -23,15 +23,22 @@ cors.init_app(app, resources={
 
 # load model
 import models
-from models import ErrorLog, SiteSetting
+from models import ErrorLog, SiteSetting, Order
 
 
 @app.context_processor
 def inject_site_settings():
+    site = None
+    pending_orders_count = 0
     try:
-        return {"site": SiteSetting.get_settings()}
+        site = SiteSetting.get_settings()
     except Exception:
-        return {"site": None}
+        site = None
+    try:
+        pending_orders_count = Order.query.filter_by(status="pending").count()
+    except Exception:
+        pending_orders_count = 0
+    return {"site": site, "pending_orders_count": pending_orders_count}
 
 app.register_blueprint(front_bp, url_prefix='/')
 

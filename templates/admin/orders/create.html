@@ -1,0 +1,223 @@
+{% extends 'admin/master.html' %}
+
+{% block title %}Create Order — {{ site.store_name if site and site.store_name else 'TechNova' }} Admin{% endblock %}
+{% block page_title %}Create Manual Order{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="/static/admin/style/user/users.css">
+<link rel="stylesheet" href="/static/admin/style/user/edit.css">
+<link rel="stylesheet" href="/static/admin/style/products.css">
+<link rel="stylesheet" href="/static/admin/style/orders.css">
+<style>
+  .item-builder-row {
+    display: grid;
+    grid-template-columns: 1fr 110px 42px;
+    gap: 0.65rem;
+    align-items: center;
+    margin-bottom: 0.65rem;
+  }
+  .btn-remove-row {
+    height: 40px;
+    border-radius: 8px;
+    border: 1px solid rgba(244, 63, 94, 0.3);
+    background: rgba(244, 63, 94, 0.1);
+    color: #e11d48;
+    cursor: pointer;
+  }
+  .btn-remove-row:hover {
+    background: #e11d48;
+    color: #fff;
+  }
+  .live-total-box {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.9rem 1.1rem;
+    border-radius: 10px;
+    background: var(--bg-card-2);
+    border: 1px solid var(--border-card);
+    margin-top: 1rem;
+    font-weight: 700;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<nav class="page-breadcrumb" aria-label="breadcrumb">
+  <a href="{{ url_for('admin_bp.admin_dashboard') }}">Home</a>
+  <span class="sep">/</span>
+  <a href="{{ url_for('admin_bp.admin_orders') }}">Orders</a>
+  <span class="sep">/</span>
+  <span class="current">New Order</span>
+</nav>
+
+<h1 class="users-page-title">
+  <i class="fa fa-cart-plus"></i> Create Manual Order
+</h1>
+
+<div class="edit-card" style="max-width: 820px;">
+  <div class="edit-card-header">
+    <i class="fa fa-receipt"></i>
+    <h2>Phone / Walk-in / Manual Order</h2>
+  </div>
+
+  {% if error %}
+  <div class="product-error-alert">
+    <i class="fa fa-circle-exclamation"></i> {{ error }}
+  </div>
+  {% endif %}
+
+  <form method="POST" action="{{ url_for('admin_bp.admin_order_create') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label" for="customerName">Customer Name *</label>
+        <input class="form-control-admin" id="customerName" name="customer_name" type="text" placeholder="e.g. Sok Dara" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="customerPhone">Phone Number</label>
+        <input class="form-control-admin" id="customerPhone" name="customer_phone" type="text" placeholder="+855 12 345 678">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label" for="customerEmail">Email Address</label>
+        <input class="form-control-admin" id="customerEmail" name="customer_email" type="email" placeholder="customer@example.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="shippingAddress">Shipping Address *</label>
+        <input class="form-control-admin" id="shippingAddress" name="shipping_address" type="text" placeholder="Street / House #" required>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label" for="city">City / Province *</label>
+        <input class="form-control-admin" id="city" name="city" type="text" placeholder="Phnom Penh" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="zipCode">ZIP / Postal Code</label>
+        <input class="form-control-admin" id="zipCode" name="zip_code" type="text" placeholder="12000">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label" for="paymentMethod">Payment Method</label>
+        <select class="form-control-admin" id="paymentMethod" name="payment_method">
+          {% for pm in payment_methods %}
+          <option value="{{ pm }}">{{ pm }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="paymentStatus">Payment Status</label>
+        <select class="form-control-admin" id="paymentStatus" name="payment_status">
+          {% for key, label in payment_statuses %}
+          <option value="{{ key }}">{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <!-- Order Items Builder -->
+    <div class="form-group mt-2">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <label class="form-label mb-0">Order Items *</label>
+        <button type="button" class="btn-upload" id="btnAddItemRow">
+          <i class="fa fa-plus"></i> Add Product
+        </button>
+      </div>
+
+      <div id="orderItemsContainer">
+        <div class="item-builder-row">
+          <select class="form-control-admin item-product-select" name="product_id[]" required>
+            <option value="" data-price="0">Select product…</option>
+            {% for p in products %}
+            <option value="{{ p.id }}" data-price="{{ p.price }}">
+              {{ p.name }} — ${{ "%.2f"|format(p.price) }} (Stock: {{ p.stock }})
+            </option>
+            {% endfor %}
+          </select>
+          <input class="form-control-admin item-qty-input" name="quantity[]" type="number" min="1" value="1" required>
+          <button type="button" class="btn-remove-row" title="Remove row" onclick="removeItemRow(this)">
+            <i class="fa fa-trash"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="form-row mt-2">
+        <div class="form-group mb-0">
+          <label class="form-label" for="shippingFee">Shipping Fee ($)</label>
+          <input class="form-control-admin" id="shippingFee" name="shipping_fee" type="number" step="0.01" min="0" value="0.00">
+        </div>
+        <div class="form-group mb-0">
+          <label class="form-label" for="adminNotes">Internal Notes</label>
+          <input class="form-control-admin" id="adminNotes" name="admin_notes" type="text" placeholder="Optional note (e.g. Messenger order)">
+        </div>
+      </div>
+
+      <div class="live-total-box">
+        <span>Estimated Order Total</span>
+        <span id="liveOrderTotal" style="font-size:1.2rem; color:var(--neon);">$0.00</span>
+      </div>
+    </div>
+
+    <div class="edit-actions">
+      <a href="{{ url_for('admin_bp.admin_orders') }}" class="btn-modal-cancel">
+        <i class="fa fa-arrow-left"></i> Cancel
+      </a>
+      <button type="submit" class="btn-modal-submit">
+        <i class="fa fa-check"></i> Create Order
+      </button>
+    </div>
+  </form>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  var container = document.getElementById('orderItemsContainer');
+  var shippingInput = document.getElementById('shippingFee');
+  var totalEl = document.getElementById('liveOrderTotal');
+
+  function recalcTotal() {
+    var total = 0;
+    container.querySelectorAll('.item-builder-row').forEach(function (row) {
+      var sel = row.querySelector('.item-product-select');
+      var qtyInput = row.querySelector('.item-qty-input');
+      var opt = sel.options[sel.selectedIndex];
+      var price = parseFloat(opt ? opt.getAttribute('data-price') : 0) || 0;
+      var qty = parseInt(qtyInput.value, 10) || 0;
+      total += price * qty;
+    });
+    total += parseFloat(shippingInput.value) || 0;
+    totalEl.textContent = '$' + total.toFixed(2);
+  }
+
+  function removeItemRow(btn) {
+    if (container.querySelectorAll('.item-builder-row').length > 1) {
+      btn.closest('.item-builder-row').remove();
+      recalcTotal();
+    }
+  }
+
+  document.getElementById('btnAddItemRow').addEventListener('click', function () {
+    var firstRow = container.querySelector('.item-builder-row');
+    var clone = firstRow.cloneNode(true);
+    clone.querySelector('.item-product-select').selectedIndex = 0;
+    clone.querySelector('.item-qty-input').value = 1;
+    container.appendChild(clone);
+    recalcTotal();
+  });
+
+  container.addEventListener('change', recalcTotal);
+  container.addEventListener('input', recalcTotal);
+  shippingInput.addEventListener('input', recalcTotal);
+  recalcTotal();
+</script>
+{% endblock %}

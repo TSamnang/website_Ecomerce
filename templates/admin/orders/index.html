@@ -1,0 +1,254 @@
+{% extends 'admin/master.html' %}
+
+{% block title %}Orders — {{ site.store_name if site and site.store_name else 'TechNova' }} Admin{% endblock %}
+{% block page_title %}Orders{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="/static/admin/style/user/users.css">
+<link rel="stylesheet" href="/static/admin/style/products.css">
+<link rel="stylesheet" href="/static/admin/style/orders.css">
+{% endblock %}
+
+{% block content %}
+
+<!-- Breadcrumb -->
+<nav class="page-breadcrumb" aria-label="breadcrumb">
+  <a href="{{ url_for('admin_bp.admin_dashboard') }}">Home</a>
+  <span class="sep">/</span>
+  <span class="current">Orders</span>
+</nav>
+
+<h1 class="users-page-title">
+  <i class="fa fa-cart-shopping"></i> Order Management
+</h1>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for category, message in messages %}
+  <div class="order-alert {{ 'success' if category == 'success' else 'error' }}">
+    <i class="fa {{ 'fa-circle-check' if category == 'success' else 'fa-circle-exclamation' }}"></i>
+    {{ message }}
+  </div>
+  {% endfor %}
+{% endwith %}
+
+<!-- KPI Summary Cards -->
+<div class="order-kpi-grid">
+  <div class="order-kpi-card">
+    <div class="order-kpi-top">
+      <span class="order-kpi-label">Total Orders</span>
+      <span class="order-kpi-icon"><i class="fa fa-receipt"></i></span>
+    </div>
+    <div class="order-kpi-value">{{ total_orders }}</div>
+    <div class="order-kpi-sub">{{ status_counts.delivered }} delivered · {{ status_counts.cancelled + status_counts.refunded }} cancelled/refunded</div>
+  </div>
+
+  <div class="order-kpi-card">
+    <div class="order-kpi-top">
+      <span class="order-kpi-label">Active Revenue</span>
+      <span class="order-kpi-icon success"><i class="fa fa-dollar-sign"></i></span>
+    </div>
+    <div class="order-kpi-value">${{ "{:,.2f}".format(total_revenue) }}</div>
+    <div class="order-kpi-sub">${{ "{:,.2f}".format(paid_revenue) }} verified paid</div>
+  </div>
+
+  <div class="order-kpi-card">
+    <div class="order-kpi-top">
+      <span class="order-kpi-label">Pending Review</span>
+      <span class="order-kpi-icon warn"><i class="fa fa-clock"></i></span>
+    </div>
+    <div class="order-kpi-value">{{ status_counts.pending }}</div>
+    <div class="order-kpi-sub">Awaiting confirmation / payment check</div>
+  </div>
+
+  <div class="order-kpi-card">
+    <div class="order-kpi-top">
+      <span class="order-kpi-label">In Fulfillment</span>
+      <span class="order-kpi-icon purple"><i class="fa fa-truck-fast"></i></span>
+    </div>
+    <div class="order-kpi-value">{{ status_counts.confirmed + status_counts.processing + status_counts.shipped }}</div>
+    <div class="order-kpi-sub">{{ status_counts.processing }} packing · {{ status_counts.shipped }} shipped</div>
+  </div>
+</div>
+
+<!-- Status Quick-Filter Tabs -->
+<div class="order-tabs" id="orderStatusTabs">
+  <button type="button" class="order-tab active" data-status="">
+    All <span class="tab-count">{{ total_orders }}</span>
+  </button>
+  <button type="button" class="order-tab" data-status="pending">
+    Pending <span class="tab-count">{{ status_counts.pending }}</span>
+  </button>
+  <button type="button" class="order-tab" data-status="confirmed">
+    Confirmed <span class="tab-count">{{ status_counts.confirmed }}</span>
+  </button>
+  <button type="button" class="order-tab" data-status="processing">
+    Processing <span class="tab-count">{{ status_counts.processing }}</span>
+  </button>
+  <button type="button" class="order-tab" data-status="shipped">
+    Shipped <span class="tab-count">{{ status_counts.shipped }}</span>
+  </button>
+  <button type="button" class="order-tab" data-status="delivered">
+    Delivered <span class="tab-count">{{ status_counts.delivered }}</span>
+  </button>
+  <button type="button" class="order-tab" data-status="closed">
+    Cancelled / Refunded <span class="tab-count">{{ status_counts.cancelled + status_counts.refunded }}</span>
+  </button>
+</div>
+
+<!-- Toolbar -->
+<div class="users-toolbar">
+  <div class="users-search-wrap">
+    <div class="users-search-input">
+      <i class="fa fa-magnifying-glass"></i>
+      <input type="text" id="orderSearchInput" placeholder="Search order #, customer, phone, email…">
+    </div>
+    <select class="users-filter-select" id="paymentFilter">
+      <option value="">All Payments</option>
+      {% for key, label in payment_statuses %}
+      <option value="{{ key }}">Payment: {{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <a href="{{ url_for('admin_bp.admin_order_create_page') }}" class="btn-add-user">
+    <i class="fa fa-circle-plus"></i> New Order
+  </a>
+</div>
+
+<!-- Orders Table -->
+<div class="users-table-card">
+  {% if orders %}
+  <div class="table-responsive">
+    <table class="users-table" id="ordersTable">
+      <thead>
+        <tr>
+          <th>Order #</th>
+          <th>Customer</th>
+          <th>Items</th>
+          <th>Total</th>
+          <th>Payment</th>
+          <th>Status</th>
+          <th>Date</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="ordersTableBody">
+        {% for order in orders %}
+        <tr data-search="{{ (order.order_number ~ ' ' ~ order.customer_name ~ ' ' ~ (order.customer_phone or '') ~ ' ' ~ (order.customer_email or '')) | lower }}"
+            data-status="{{ order.status }}"
+            data-payment="{{ order.payment_status }}">
+          <td>
+            <a href="{{ url_for('admin_bp.admin_order_detail', order_id=order.id) }}" class="order-num-link">
+              {{ order.order_number }}
+            </a>
+            {% if order.tracking_number %}
+            <div class="order-sub-text"><i class="fa fa-barcode"></i> {{ order.tracking_number }}</div>
+            {% endif %}
+          </td>
+          <td>
+            <div class="product-name-cell">
+              <span class="user-name">{{ order.customer_name }}</span>
+              <span class="order-sub-text">
+                {{ order.customer_phone or order.customer_email or order.city }}
+              </span>
+            </div>
+          </td>
+          <td>
+            <span class="category-badge">{{ order.item_count }} {{ 'item' if order.item_count == 1 else 'items' }}</span>
+          </td>
+          <td><span class="price-cell">${{ "%.2f"|format(order.total) }}</span></td>
+          <td>
+            <div class="product-name-cell">
+              <span class="pay-badge {{ order.payment_status }}">
+                <i class="fa {{ 'fa-circle-check' if order.payment_status == 'paid' else ('fa-rotate-left' if order.payment_status == 'refunded' else 'fa-clock') }}"></i>
+                {{ order.payment_status }}
+              </span>
+              <span class="order-sub-text">{{ order.payment_method }}</span>
+            </div>
+          </td>
+          <td>
+            <span class="order-badge {{ order.status }}">{{ order.status }}</span>
+          </td>
+          <td>
+            <span class="order-sub-text">{{ order.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+          </td>
+          <td>
+            <div class="action-btns">
+              {% if order.next_action %}
+              <form method="POST" action="{{ url_for('admin_bp.admin_order_advance', order_id=order.id) }}" style="display:inline;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="next" value="list">
+                <button type="submit" class="btn-advance-mini" title="{{ order.next_action[1] }}">
+                  <i class="fa fa-forward-step"></i> {{ order.next_action[0] | title }}
+                </button>
+              </form>
+              {% endif %}
+              <a href="{{ url_for('admin_bp.admin_order_detail', order_id=order.id) }}" class="action-btn edit" title="Process Order">
+                <i class="fa fa-eye"></i>
+              </a>
+              <a href="{{ url_for('admin_bp.admin_order_invoice', order_id=order.id) }}" target="_blank" class="action-btn" title="Print Invoice" style="background:rgba(100,116,139,0.12);color:#475569;">
+                <i class="fa fa-print"></i>
+              </a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div style="text-align:center; padding:3rem 1.5rem; color:var(--text-400);">
+    <i class="fa fa-cart-shopping" style="font-size:2.2rem; margin-bottom:0.75rem; opacity:0.45;"></i>
+    <div style="font-weight:700; color:var(--text-100); margin-bottom:0.35rem;">No orders yet</div>
+    <p style="font-size:0.86rem; margin-bottom:1.1rem;">Orders placed from your store checkout will appear here automatically, or you can create one manually.</p>
+    <a href="{{ url_for('admin_bp.admin_order_create_page') }}" class="btn-order-primary">
+      <i class="fa fa-plus"></i> Create Manual Order
+    </a>
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    var activeStatus = '';
+    var searchInput = document.getElementById('orderSearchInput');
+    var paymentFilter = document.getElementById('paymentFilter');
+    var tabs = document.querySelectorAll('#orderStatusTabs .order-tab');
+    var rows = document.querySelectorAll('#ordersTableBody tr');
+
+    function applyFilters() {
+      var q = (searchInput ? searchInput.value : '').trim().toLowerCase();
+      var pay = paymentFilter ? paymentFilter.value : '';
+      rows.forEach(function (row) {
+        var rowSearch = row.getAttribute('data-search') || '';
+        var rowStatus = row.getAttribute('data-status') || '';
+        var rowPay = row.getAttribute('data-payment') || '';
+
+        var matchSearch = !q || rowSearch.indexOf(q) !== -1;
+        var matchPay = !pay || rowPay === pay;
+        var matchStatus = true;
+        if (activeStatus === 'closed') {
+          matchStatus = (rowStatus === 'cancelled' || rowStatus === 'refunded');
+        } else if (activeStatus) {
+          matchStatus = (rowStatus === activeStatus);
+        }
+        row.style.display = (matchSearch && matchPay && matchStatus) ? '' : 'none';
+      });
+    }
+
+    tabs.forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        tabs.forEach(function (t) { t.classList.remove('active'); });
+        tab.classList.add('active');
+        activeStatus = tab.getAttribute('data-status') || '';
+        applyFilters();
+      });
+    });
+
+    if (searchInput) searchInput.addEventListener('input', applyFilters);
+    if (paymentFilter) paymentFilter.addEventListener('change', applyFilters);
+  })();
+</script>
+{% endblock %}

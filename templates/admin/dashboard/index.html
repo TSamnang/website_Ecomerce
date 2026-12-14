@@ -16,6 +16,9 @@
     <p class="dash-subtitle">Live catalog inventory, categories, and system activity.</p>
   </div>
   <div class="dash-actions">
+    <a href="{{ url_for('admin_bp.admin_orders') }}" class="dash-btn secondary">
+      <i class="fa fa-cart-shopping"></i> Orders ({{ pending_orders }} pending)
+    </a>
     <a href="{{ url_for('admin_bp.add_category_page') }}" class="dash-btn secondary">
       <i class="fa fa-tag"></i> Add Category
     </a>
@@ -27,6 +30,17 @@
 
 <!-- KPI Summary -->
 <div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-top">
+      <span class="kpi-label">Orders &amp; Revenue</span>
+      <span class="kpi-icon"><i class="fa fa-cart-shopping"></i></span>
+    </div>
+    <div class="kpi-value">${{ "{:,.2f}".format(order_revenue) }}</div>
+    <div class="kpi-meta {{ 'warn' if pending_orders > 0 }}">
+      {{ total_orders }} total · {{ pending_orders }} pending
+    </div>
+  </div>
+
   <div class="kpi-card">
     <div class="kpi-top">
       <span class="kpi-label">Inventory Value</span>
@@ -49,15 +63,6 @@
       All items well stocked
       {% endif %}
     </div>
-  </div>
-
-  <div class="kpi-card">
-    <div class="kpi-top">
-      <span class="kpi-label">Categories</span>
-      <span class="kpi-icon"><i class="fa fa-tags"></i></span>
-    </div>
-    <div class="kpi-value">{{ total_categories }}</div>
-    <div class="kpi-meta">Active catalog groups</div>
   </div>
 
   <div class="kpi-card">
