@@ -2,8 +2,13 @@
   <div class="container">
     <div class="row g-4">
       <div class="col-lg-4">
-        <div class="footer-brand">TECH<span style="color:var(--text-100);">NOVA</span></div>
-        <div class="footer-tagline">Next-gen computers &amp; tech gear for everyone.</div>
+        <div class="footer-brand d-flex align-items-center gap-2">
+          {% if site and site.logo %}
+            <img src="{{ site.logo }}" alt="{{ site.store_name }}" style="height:30px;max-width:130px;object-fit:contain;">
+          {% endif %}
+          {{ site.store_name if site and site.store_name else 'TechNova' }}
+        </div>
+        <div class="footer-tagline">{{ site.tagline if site and site.tagline else 'Next-gen computers & tech gear for everyone.' }}</div>
         <div class="social-icons mt-3">
           <a href="#" class="social-icon"><i class="fab fa-facebook-f"></i></a>
           <a href="#" class="social-icon"><i class="fab fa-twitter"></i></a>
@@ -43,14 +48,20 @@
       <div class="col-6 col-lg-2">
         <div class="footer-heading">Contact</div>
         <ul class="footer-links">
-          <li><a href="tel:+18005550199">+1 800 555 0199</a></li>
-          <li><a href="mailto:hi@technova.com">hi@technova.com</a></li>
-          <li style="color:var(--text-600); font-size:0.82rem;">Mon–Sat 9am–8pm EST</li>
+          {% if site and site.contact_phone %}
+          <li><a href="tel:{{ site.contact_phone }}">{{ site.contact_phone }}</a></li>
+          {% endif %}
+          {% if site and site.contact_email %}
+          <li><a href="mailto:{{ site.contact_email }}">{{ site.contact_email }}</a></li>
+          {% endif %}
+          {% if site and site.business_hours %}
+          <li style="color:var(--text-600); font-size:0.82rem;">{{ site.business_hours.splitlines()[0] }}</li>
+          {% endif %}
         </ul>
       </div>
     </div>
     <div class="footer-bottom">
-      <p>© 2025 TechNova. All rights reserved.</p>
+      <p>© 2025 {{ site.store_name if site and site.store_name else 'TechNova' }}. All rights reserved.</p>
       <p>Designed with <span style="color:var(--accent);">♥</span> for tech lovers</p>
     </div>
   </div>

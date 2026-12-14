@@ -1,0 +1,62 @@
+{% extends 'admin/master.html' %}
+
+{% block title %}Confirm Delete Product — TechNova Admin{% endblock %}
+{% block page_title %}Delete Product{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="/static/admin/style/user/users.css">
+<link rel="stylesheet" href="/static/admin/style/user/confirm_delete.css">
+<link rel="stylesheet" href="/static/admin/style/products.css">
+{% endblock %}
+
+{% block content %}
+
+<!-- Breadcrumb -->
+<nav class="page-breadcrumb" aria-label="breadcrumb">
+  <a href="{{ url_for('admin_bp.admin_dashboard') }}">Home</a>
+  <span class="sep">/</span>
+  <a href="{{ url_for('admin_bp.admin_products') }}">Products</a>
+  <span class="sep">/</span>
+  <span class="current">Confirm Delete</span>
+</nav>
+
+<div class="confirm-delete-card">
+  <div class="confirm-delete-icon">
+    <i class="fa fa-trash"></i>
+  </div>
+
+  <div class="confirm-delete-title">Delete Product?</div>
+  <p class="confirm-delete-desc">
+    This action is <strong>permanent</strong> and cannot be undone.<br>
+    The following product will be removed from the catalog.
+  </p>
+
+  <!-- Product preview -->
+  <div class="confirm-delete-user">
+    <img
+      src="{{ product.image if product.image else url_for('static', filename='images/Defualt_pic.png') }}"
+      alt="{{ product.name }}"
+      style="border-radius:10px;object-fit:contain;padding:4px;"
+      onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/Defualt_pic.png') }}'">
+    <div class="confirm-delete-user-info">
+      <strong>{{ product.name }}</strong>
+      <span>{{ product.category }} · ${{ "%.2f"|format(product.price) }} · Stock: {{ product.stock }}</span>
+    </div>
+  </div>
+
+  <!-- Action buttons -->
+  <div class="confirm-delete-actions">
+    <a href="{{ url_for('admin_bp.admin_products') }}" class="btn-modal-cancel">
+      <i class="fa fa-arrow-left"></i> Cancel
+    </a>
+    <form method="POST" action="{{ url_for('admin_bp.delete_product') }}" style="display:inline;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="product_id" value="{{ product.id }}">
+      <button type="submit" class="btn-modal-delete">
+        <i class="fa fa-trash"></i> Yes, Delete
+      </button>
+    </form>
+  </div>
+</div>
+
+{% endblock %}

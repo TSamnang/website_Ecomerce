@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <title>About Us — TechNova Store</title>
+  <title>About Us — {{ site.store_name if site and site.store_name else 'TechNova' }} Store</title>
   {% include 'front/share/header.html' %}
 </head>
 <body>
@@ -12,16 +12,28 @@
 
     <div class="about-section">
       <h2><i class="fas fa-building"></i> Our Story</h2>
-      <p>TechNova is a leading computer store founded in 2020. We're dedicated to providing premium tech products and exceptional customer service. Our mission is to make cutting-edge technology accessible to everyone.</p>
+      {% if site and site.about_story %}
+        {% for para in site.about_story.splitlines() %}
+          {% if para.strip() %}<p>{{ para }}</p>{% endif %}
+        {% endfor %}
+      {% else %}
+        <p>TechNova is a leading computer store founded in 2020. We're dedicated to providing premium tech products and exceptional customer service. Our mission is to make cutting-edge technology accessible to everyone.</p>
+      {% endif %}
     </div>
 
     <div class="about-section">
       <h2><i class="fas fa-star"></i> Our Values</h2>
       <ul>
-        <li><strong>Quality:</strong> We only sell authentic, high-quality products</li>
-        <li><strong>Innovation:</strong> We stay ahead with the latest tech trends</li>
-        <li><strong>Customer First:</strong> Your satisfaction is our priority</li>
-        <li><strong>Reliability:</strong> Fast shipping and excellent support</li>
+        {% if site and site.values_list() %}
+          {% for label, detail in site.values_list() %}
+          <li>{% if label %}<strong>{{ label }}:</strong> {% endif %}{{ detail }}</li>
+          {% endfor %}
+        {% else %}
+          <li><strong>Quality:</strong> We only sell authentic, high-quality products</li>
+          <li><strong>Innovation:</strong> We stay ahead with the latest tech trends</li>
+          <li><strong>Customer First:</strong> Your satisfaction is our priority</li>
+          <li><strong>Reliability:</strong> Fast shipping and excellent support</li>
+        {% endif %}
       </ul>
     </div>
 

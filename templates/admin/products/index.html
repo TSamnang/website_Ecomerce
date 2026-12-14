@@ -1,0 +1,181 @@
+{% extends 'admin/master.html' %}
+
+{% block title %}Products — TechNova Admin{% endblock %}
+{% block page_title %}Products{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="/static/admin/style/user/users.css">
+<link rel="stylesheet" href="/static/admin/style/products.css">
+{% endblock %}
+
+{% block content %}
+
+<!-- Breadcrumb -->
+<nav class="page-breadcrumb" aria-label="breadcrumb">
+  <a href="{{ url_for('admin_bp.admin_dashboard') }}">Home</a>
+  <span class="sep">/</span>
+  <span class="current">Products</span>
+</nav>
+
+<!-- Page title -->
+<h1 class="users-page-title">
+  <i class="fa fa-box-open"></i> Products
+</h1>
+
+<!-- Mini stats -->
+{% set in_stock_count = products | selectattr('stock', 'gt', 5) | list | length %}
+{% set low_stock_count = products | selectattr('stock', 'gt', 0) | selectattr('stock', 'le', 5) | list | length %}
+{% set out_stock_count = products | selectattr('stock', 'equalto', 0) | list | length %}
+<div class="users-stats-row">
+  <div class="users-stat-mini total">
+    <i class="fa fa-boxes-stacked"></i>
+    <span>Total: <strong>{{ products | length }}</strong></span>
+  </div>
+  <div class="users-stat-mini active-stat">
+    <i class="fa fa-circle-check"></i>
+    <span>In Stock: <strong>{{ in_stock_count }}</strong></span>
+  </div>
+  <div class="users-stat-mini inactive-stat">
+    <i class="fa fa-triangle-exclamation"></i>
+    <span>Low / Out: <strong>{{ low_stock_count + out_stock_count }}</strong></span>
+  </div>
+</div>
+
+<!-- Toolbar -->
+<div class="users-toolbar">
+  <div class="users-search-wrap">
+    <div class="users-search-input">
+      <i class="fa fa-magnifying-glass"></i>
+      <input type="text" id="productSearchInput" placeholder="Search products…">
+    </div>
+    <select class="users-filter-select" id="categoryFilter">
+      <option value="">All Categories</option>
+      {% for cat in categories %}
+      <option value="{{ cat }}">{{ cat }}</option>
+      {% endfor %}
+    </select>
+    <select class="users-filter-select" id="stockFilter">
+      <option value="">All Stock</option>
+      <option value="in">In Stock (&gt; 5)</option>
+      <option value="low">Low Stock (1–5)</option>
+      <option value="out">Out of Stock (0)</option>
+    </select>
+  </div>
+  <a href="{{ url_for('admin_bp.add_product_page') }}" class="btn-add-user" id="btnAddProduct">
+    <i class="fa fa-circle-plus"></i> Add Product
+  </a>
+</div>
+
+<!-- Table card -->
+<div class="users-table-card">
+  <table class="users-table" id="productsTable">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Image</th>
+        <th>Name</th>
+        <th>Category</th>
+        <th>Price</th>
+        <th>Stock</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody id="productsTableBody">
+      {% for product in products %}
+      {% set stock_status = 'out' if product.stock == 0 else ('low' if product.stock <= 5 else 'in') %}
+      <tr data-name="{{ product.name | lower }}"
+          data-category="{{ product.category }}"
+          data-stock-status="{{ stock_status }}">
+        <td><span class="id-cell">{{ product.id }}</span></td>
+        <td>
+          <img
+            src="{{ product.image if product.image else url_for('static', filename='images/Defualt_pic.png') }}"
+            alt="{{ product.name }}"
+            class="product-thumb"
+            onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/Defualt_pic.png') }}'">
+        </td>
+        <td>
+          <div class="product-name-cell">
+            <span class="user-name">{{ product.name }}</span>
+            {% if product.description %}
+            <span class="product-desc-sub" title="{{ product.description }}">{{ product.description }}</span>
+            {% endif %}
+          </div>
+        </td>
+        <td><span class="category-badge">{{ product.category }}</span></td>
+        <td><span class="price-cell">${{ "%.2f"|format(product.price) }}</span></td>
+        <td>
+          {% if product.stock == 0 %}
+          <span class="stock-badge out-stock"><i class="fa fa-circle-xmark"></i> Out (0)</span>
+          {% elif product.stock <= 5 %}
+          <span class="stock-badge low-stock"><i class="fa fa-triangle-exclamation"></i> Low ({{ product.stock }})</span>
+          {% else %}
+          <span class="stock-badge in-stock"><i class="fa fa-circle-check"></i> {{ product.stock }}</span>
+          {% endif %}
+        </td>
+        <td>
+          <div class="action-btns">
+            <a href="{{ url_for('admin_bp.edit_product', product_id=product.id) }}" class="action-btn edit" title="Edit">
+              <i class="fa fa-pen-to-square"></i>
+            </a>
+            <a href="{{ url_for('admin_bp.confirm_delete_product', product_id=product.id) }}" class="action-btn delete" title="Delete">
+              <i class="fa fa-trash"></i>
+            </a>
+          </div>
+        </td>
+      </tr>
+      {% else %}
+      <tr id="emptyServerRow">
+        <td colspan="7">
+          <div class="users-empty">
+            <i class="fa fa-box-open"></i>
+            <p>No products found.</p>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="users-pagination">
+    <span id="paginationInfo">
+      Showing <strong id="visibleCount">{{ products | length }}</strong> of <strong>{{ products | length }}</strong> products
+    </span>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    var searchInput = document.getElementById('productSearchInput');
+    var catFilter = document.getElementById('categoryFilter');
+    var stockFilter = document.getElementById('stockFilter');
+    var rows = Array.prototype.slice.call(document.querySelectorAll('#productsTableBody tr[data-name]'));
+    var visibleCount = document.getElementById('visibleCount');
+
+    function filterProducts() {
+      var q = (searchInput.value || '').trim().toLowerCase();
+      var cat = catFilter.value;
+      var stk = stockFilter.value;
+      var shown = 0;
+
+      rows.forEach(function (row) {
+        var matchName = !q || row.dataset.name.indexOf(q) !== -1 || row.dataset.category.toLowerCase().indexOf(q) !== -1;
+        var matchCat = !cat || row.dataset.category === cat;
+        var matchStock = !stk || row.dataset.stockStatus === stk;
+        var show = matchName && matchCat && matchStock;
+        row.style.display = show ? '' : 'none';
+        if (show) shown += 1;
+      });
+
+      if (visibleCount) visibleCount.textContent = shown;
+    }
+
+    searchInput.addEventListener('input', filterProducts);
+    catFilter.addEventListener('change', filterProducts);
+    stockFilter.addEventListener('change', filterProducts);
+  })();
+</script>
+{% endblock %}

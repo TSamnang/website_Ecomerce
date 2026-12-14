@@ -2,13 +2,16 @@ from front import front_bp
 from extensions import db
 from models import Product
 import os
+import time
 from werkzeug.utils import secure_filename
 from PIL import Image
 from functools import wraps
-from flask import session, flash, redirect, url_for, request
+from flask import session, flash, redirect, url_for, request, current_app
 
 
 USER_IMG_DIR = os.path.join('static', 'images', 'user')
+PRODUCT_IMG_REL_DIR = os.path.join('static', 'images', 'products')
+SITE_IMG_REL_DIR = os.path.join('static', 'images', 'site')
 ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif', 'webp'}
 THUMB_MAX_SIZE = (400, 400)   # max dimension for thumbnail
 THUMB_QUALITY  = 80           # JPEG quality (80 = 80% quality → ~60-80% smaller)
@@ -113,3 +116,88 @@ def get_product_by_id(product_id):
 def get_product_by_category(category):
     rows = Product.query.filter_by(category=category).all()
     return [p.to_dict() for p in rows]
+
+
+def save_product_image(product_id, file):
+    """Save an uploaded product image to static/images/products/ and return its URL path."""
+    if not file or not file.filename or '.' not in file.filename:
+        return None
+    base_name = secure_filename(file.filename)
+    if '.' not in base_name:
+        return None
+    ext = base_name.rsplit('.', 1)[-1].lower()
+    if ext not in ALLOWED_EXTENSIONS:
+        return None
+
+    target_dir = os.path.join(current_app.root_path, PRODUCT_IMG_REL_DIR)
+    os.makedirs(target_dir, exist_ok=True)
+
+    filename = f"product_{product_id}_{base_name}"
+    save_path = os.path.join(target_dir, filename)
+
+    img = Image.open(file.stream)
+    save_ext = 'JPEG' if ext in ('jpg', 'jpeg') else ext.upper()
+    if save_ext == 'JPEG' and img.mode in ('RGBA', 'P'):
+        img = img.convert('RGB')
+    img.save(save_path, format=save_ext)
+
+    return f"/static/images/products/{filename}"
+
+
+def delete_product_image(image_url):
+    """Remove an uploaded product image stored under /static/images/products/."""
+    prefix = "/static/images/products/"
+    if not image_url or not image_url.startswith(prefix):
+        return
+    filename = os.path.basename(image_url)
+    path = os.path.join(current_app.root_path, PRODUCT_IMG_REL_DIR, filename)
+    if os.path.exists(path):
+        os.remove(path)
+
+
+def save_site_image(file, prefix="site"):
+    """Validate and save an uploaded site image to static/images/site/ and return its URL path."""
+    if not file or not file.filename or '.' not in file.filename:
+        return None
+    base_name = secure_filename(file.filename)
+    if '.' not in base_name:
+        return None
+    ext = base_name.rsplit('.', 1)[-1].lower()
+    if ext not in ALLOWED_EXTENSIONS:
+        return None
+
+    try:
+        img = Image.open(file.stream)
+        img.verify()
+    except Exception:
+        return None
+
+    file.stream.seek(0)
+    target_dir = os.path.join(current_app.root_path, SITE_IMG_REL_DIR)
+    os.makedirs(target_dir, exist_ok=True)
+
+    filename = f"{prefix}_{int(time.time())}_{base_name}"
+    save_path = os.path.join(target_dir, filename)
+    file.save(save_path)
+    return f"/static/images/site/{filename}"
+
+
+def save_site_logo(file):
+    """Validate and save an uploaded store logo to static/images/site/."""
+    return save_site_image(file, prefix="logo")
+
+
+def save_site_hero_image(file):
+    """Validate and save an uploaded homepage hero image to static/images/site/."""
+    return save_site_image(file, prefix="hero")
+
+
+def delete_site_logo(logo_url):
+    """Remove an uploaded site image stored under /static/images/site/."""
+    prefix = "/static/images/site/"
+    if not logo_url or not logo_url.startswith(prefix):
+        return
+    filename = os.path.basename(logo_url)
+    path = os.path.join(current_app.root_path, SITE_IMG_REL_DIR, filename)
+    if os.path.exists(path):
+        os.remove(path)

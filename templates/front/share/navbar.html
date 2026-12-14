@@ -1,6 +1,11 @@
 <nav class="navbar navbar-technova navbar-expand-lg">
   <div class="container">
-    <a class="navbar-brand" href="/">TECH<span>NOVA</span></a>
+    <a class="navbar-brand d-flex align-items-center gap-2" href="/">
+      {% if site and site.logo %}
+        <img src="{{ site.logo }}" alt="{{ site.store_name }}" style="height:34px;max-width:140px;object-fit:contain;">
+      {% endif %}
+      {{ site.store_name if site and site.store_name else 'TechNova' }}
+    </a>
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMain">
       <span class="navbar-toggler-icon"></span>
     </button>

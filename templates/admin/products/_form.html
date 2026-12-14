@@ -1,0 +1,87 @@
+{% if error %}
+<div class="product-error-alert">
+  <i class="fa fa-circle-exclamation"></i> {{ error }}
+</div>
+{% endif %}
+
+<form id="productForm" method="POST" action="{{ form_action }}" enctype="multipart/form-data">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% if product_id %}
+  <input type="hidden" name="product_id" value="{{ product_id }}">
+  {% endif %}
+
+  <!-- Product Image Upload -->
+  <div class="form-group">
+    <label class="form-label">Product Image</label>
+    <div class="avatar-upload-wrap">
+      <div class="product-image-box" onclick="document.getElementById('productImageInput').click()" title="Click to choose image">
+        <img id="productImagePreview"
+             src="{{ current_image if current_image else url_for('static', filename='images/Defualt_pic.png') }}"
+             alt="Product Preview"
+             onerror="this.onerror=null;this.src='{{ url_for('static', filename='images/Defualt_pic.png') }}'">
+        <div class="avatar-overlay">
+          <i class="fa fa-camera"></i>
+          {{ 'Change' if product_id else 'Upload' }}
+        </div>
+      </div>
+      <button type="button" class="btn-upload" onclick="document.getElementById('productImageInput').click()">
+        <i class="fa fa-arrow-up-from-bracket"></i> {{ 'Change Image' if product_id else 'Choose Image' }}
+      </button>
+      <span class="avatar-hint">PNG, JPG, GIF or WEBP</span>
+    </div>
+    <input type="file" id="productImageInput" name="image" accept="image/*" style="display:none">
+  </div>
+
+  <div class="form-row">
+    <div class="form-group">
+      <label class="form-label" for="productName">Product Name</label>
+      <input class="form-control-admin" id="productName" name="name"
+             type="text" placeholder="e.g. Dell Inspiron 15"
+             value="{{ values.get('name', '') }}" required>
+    </div>
+    <div class="form-group">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;">
+        <label class="form-label" for="productCategory" style="margin-bottom:0;">Category</label>
+        <a href="{{ url_for('admin_bp.add_category_page') }}" style="font-size:0.75rem;color:var(--neon);text-decoration:none;font-weight:600;">
+          <i class="fa fa-plus"></i> New Category
+        </a>
+      </div>
+      <select class="form-control-admin" id="productCategory" name="category" required>
+        <option value="" disabled {{ 'selected' if not values.get('category') }}>Select category…</option>
+        {% for cat in categories %}
+        <option value="{{ cat }}" {{ 'selected' if values.get('category') == cat }}>{{ cat }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-group">
+      <label class="form-label" for="productPrice">Price ($)</label>
+      <input class="form-control-admin" id="productPrice" name="price"
+             type="number" step="0.01" min="0" placeholder="0.00"
+             value="{{ values.get('price', '') }}" required>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="productStock">Stock</label>
+      <input class="form-control-admin" id="productStock" name="stock"
+             type="number" step="1" min="0" placeholder="0"
+             value="{{ values.get('stock', 0) }}" required>
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label class="form-label" for="productDescription">Description</label>
+    <textarea class="form-control-admin product-textarea" id="productDescription"
+              name="description" placeholder="Describe specs and key features…">{{ values.get('description', '') }}</textarea>
+  </div>
+
+  <div class="{{ actions_class }}">
+    <a href="{{ url_for('admin_bp.admin_products') }}" class="btn-modal-cancel">
+      <i class="fa fa-arrow-left"></i> Cancel
+    </a>
+    <button type="submit" class="btn-modal-submit">
+      <i class="fa {{ submit_icon }}"></i> {{ submit_label }}
+    </button>
+  </div>
+</form>

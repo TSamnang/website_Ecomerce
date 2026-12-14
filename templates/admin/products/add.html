@@ -1,0 +1,58 @@
+{% extends 'admin/master.html' %}
+
+{% block title %}Add Product — TechNova Admin{% endblock %}
+{% block page_title %}Add Product{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="/static/admin/style/user/users.css">
+<link rel="stylesheet" href="/static/admin/style/user/add.css">
+<link rel="stylesheet" href="/static/admin/style/products.css">
+{% endblock %}
+
+{% block content %}
+
+<!-- Breadcrumb -->
+<nav class="page-breadcrumb" aria-label="breadcrumb">
+  <a href="{{ url_for('admin_bp.admin_dashboard') }}">Home</a>
+  <span class="sep">/</span>
+  <a href="{{ url_for('admin_bp.admin_products') }}">Products</a>
+  <span class="sep">/</span>
+  <span class="current">Add</span>
+</nav>
+
+<h1 class="users-page-title">
+  <i class="fa fa-circle-plus"></i> Add Product
+</h1>
+
+<div class="add-card">
+  <div class="add-card-header">
+    <i class="fa fa-box-open"></i>
+    <h2>New Product</h2>
+  </div>
+
+  {% set form_action = url_for('admin_bp.add_product') %}
+  {% set product_id = None %}
+  {% set current_image = None %}
+  {% set values = form_data or {} %}
+  {% set actions_class = 'add-actions' %}
+  {% set submit_icon = 'fa-plus' %}
+  {% set submit_label = 'Add Product' %}
+  {% include 'admin/products/_form.html' %}
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.getElementById('productImageInput').addEventListener('change', function () {
+    var file = this.files[0];
+    if (file) {
+      var reader = new FileReader();
+      reader.onload = function (e) {
+        document.getElementById('productImagePreview').src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+  });
+</script>
+{% endblock %}

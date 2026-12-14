@@ -6,5 +6,7 @@ from . import auth
 from . import dashboard
 from . import user
 from . import product
+from . import category
 from . import order
 from . import error_log
+from . import settings

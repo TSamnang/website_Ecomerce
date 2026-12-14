@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Admin — TechNova{% endblock %}</title>
+  <title>{% block title %}Admin — {{ site.store_name if site and site.store_name else 'TechNova' }}{% endblock %}</title>
 
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -48,7 +48,7 @@
 
       <!-- Footer -->
       <footer class="admin-footer">
-        &copy; 2025 <strong>TechNova</strong> Admin Panel
+        &copy; 2025 <strong>{{ site.store_name if site and site.store_name else 'TechNova' }}</strong> Admin Panel
       </footer>
 
     </div>

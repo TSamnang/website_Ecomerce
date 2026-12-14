@@ -1,0 +1,404 @@
+{% extends 'admin/master.html' %}
+
+{% block title %}Store Settings — {{ site.store_name if site else 'TechNova' }} Admin{% endblock %}
+{% block page_title %}Store Settings{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="/static/admin/style/user/users.css">
+<link rel="stylesheet" href="/static/admin/style/user/edit.css">
+<link rel="stylesheet" href="/static/admin/style/products.css">
+<style>
+  .settings-card {
+    max-width: 820px;
+  }
+  .settings-section {
+    padding: 1.25rem 0;
+    border-bottom: 1px solid var(--bg-card-3);
+  }
+  .settings-section:first-of-type {
+    padding-top: 0;
+  }
+  .settings-section:last-of-type {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+  .settings-section-title {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text-100);
+    margin-bottom: 1rem;
+  }
+  .settings-section-title i {
+    color: var(--neon);
+    font-size: 1rem;
+  }
+  .settings-success-alert {
+    margin: 0 0 1.2rem 0;
+    padding: 0.85rem 1.1rem;
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    border-radius: 8px;
+    color: #059669;
+    font-size: 0.88rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .logo-preview-box {
+    width: 180px;
+    height: 110px;
+  }
+  .hero-preview-box {
+    width: 260px;
+    height: 150px;
+  }
+  .form-row-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+  }
+  @media (max-width: 768px) {
+    .form-row-3 {
+      grid-template-columns: 1fr;
+    }
+  }
+  .logo-empty-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    color: var(--text-400);
+    font-size: 0.78rem;
+  }
+  .logo-empty-placeholder i {
+    font-size: 1.6rem;
+    color: var(--neon);
+  }
+  .logo-remove-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.8rem;
+    color: var(--text-400);
+    margin-top: 0.25rem;
+    cursor: pointer;
+  }
+  .field-hint {
+    display: block;
+    font-size: 0.76rem;
+    color: var(--text-400);
+    margin-top: 0.35rem;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Breadcrumb -->
+<nav class="page-breadcrumb" aria-label="breadcrumb">
+  <a href="{{ url_for('admin_bp.admin_dashboard') }}">Home</a>
+  <span class="sep">/</span>
+  <span class="current">Store Settings</span>
+</nav>
+
+<h1 class="users-page-title">
+  <i class="fa fa-sliders"></i> Store Settings
+</h1>
+
+<div class="edit-card settings-card">
+  <div class="edit-card-header">
+    <i class="fa fa-store"></i>
+    <h2>Store Branding, Homepage Hero, Contact Us &amp; About Us</h2>
+  </div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      {% if category == 'success' %}
+      <div class="settings-success-alert">
+        <i class="fa fa-circle-check"></i> {{ message }}
+      </div>
+      {% else %}
+      <div class="product-error-alert">
+        <i class="fa fa-circle-exclamation"></i> {{ message }}
+      </div>
+      {% endif %}
+    {% endfor %}
+  {% endwith %}
+
+  {% if error %}
+  <div class="product-error-alert">
+    <i class="fa fa-circle-exclamation"></i> {{ error }}
+  </div>
+  {% endif %}
+
+  <form id="settingsForm" method="POST" action="{{ url_for('admin_bp.update_settings') }}" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <!-- 1. Store Branding -->
+    <div class="settings-section">
+      <div class="settings-section-title">
+        <i class="fa fa-palette"></i> Store Branding
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Store Logo</label>
+        <div class="avatar-upload-wrap">
+          <div class="product-image-box logo-preview-box" onclick="document.getElementById('storeLogoInput').click()" title="Click to choose store logo">
+            <img id="storeLogoPreview"
+                 src="{{ settings.logo if settings.logo else '' }}"
+                 alt="Store Logo Preview"
+                 style="{{ '' if settings.logo else 'display:none;' }}">
+            <div id="storeLogoPlaceholder" class="logo-empty-placeholder" style="{{ 'display:none;' if settings.logo else '' }}">
+              <i class="fa fa-bolt"></i>
+              <span>No Logo Uploaded</span>
+            </div>
+            <div class="avatar-overlay">
+              <i class="fa fa-camera"></i>
+              {{ 'Change' if settings.logo else 'Upload' }}
+            </div>
+          </div>
+          <button type="button" class="btn-upload" onclick="document.getElementById('storeLogoInput').click()">
+            <i class="fa fa-arrow-up-from-bracket"></i> {{ 'Change Logo' if settings.logo else 'Upload Logo' }}
+          </button>
+          <span class="avatar-hint">PNG, JPG, GIF or WEBP (transparent PNG recommended)</span>
+          {% if settings.logo %}
+          <label class="logo-remove-wrap">
+            <input type="checkbox" name="remove_logo" value="1" id="removeLogoCheckbox">
+            Remove current logo (use text brand name only)
+          </label>
+          {% endif %}
+        </div>
+        <input type="file" id="storeLogoInput" name="logo" accept="image/*" style="display:none">
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="storeName">Store Name</label>
+          <input class="form-control-admin" id="storeName" name="store_name"
+                 type="text" placeholder="e.g. TechNova"
+                 value="{{ settings.store_name }}" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="storeTagline">Store Tagline</label>
+          <input class="form-control-admin" id="storeTagline" name="tagline"
+                 type="text" placeholder="Short tagline shown in the footer"
+                 value="{{ settings.tagline }}">
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Homepage Hero Banner -->
+    <div class="settings-section">
+      <div class="settings-section-title">
+        <i class="fa fa-house"></i> Homepage Hero Banner
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Hero Image (Right Side)</label>
+        <div class="avatar-upload-wrap">
+          <div class="product-image-box hero-preview-box" onclick="document.getElementById('heroImageInput').click()" title="Click to choose homepage hero image">
+            <img id="heroImagePreview"
+                 src="{{ settings.hero_image if settings.hero_image else '' }}"
+                 alt="Hero Image Preview"
+                 style="{{ '' if settings.hero_image else 'display:none;' }}">
+            <div id="heroImagePlaceholder" class="logo-empty-placeholder" style="{{ 'display:none;' if settings.hero_image else '' }}">
+              <i class="fa fa-laptop"></i>
+              <span>Default Laptop Graphic</span>
+            </div>
+            <div class="avatar-overlay">
+              <i class="fa fa-camera"></i>
+              {{ 'Change' if settings.hero_image else 'Upload' }}
+            </div>
+          </div>
+          <button type="button" class="btn-upload" onclick="document.getElementById('heroImageInput').click()">
+            <i class="fa fa-arrow-up-from-bracket"></i> {{ 'Change Hero Image' if settings.hero_image else 'Upload Hero Image' }}
+          </button>
+          <span class="avatar-hint">PNG, JPG, GIF or WEBP — replaces the laptop graphic on the homepage</span>
+          {% if settings.hero_image %}
+          <label class="logo-remove-wrap">
+            <input type="checkbox" name="remove_hero_image" value="1" id="removeHeroCheckbox">
+            Remove uploaded image (revert to default laptop illustration)
+          </label>
+          {% endif %}
+        </div>
+        <input type="file" id="heroImageInput" name="hero_image" accept="image/*" style="display:none">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="heroEyebrow">Top Label (Eyebrow)</label>
+        <input class="form-control-admin" id="heroEyebrow" name="hero_eyebrow"
+               type="text" placeholder="e.g. New Collection 2025"
+               value="{{ settings.hero_eyebrow }}">
+      </div>
+
+      <div class="form-row-3">
+        <div class="form-group">
+          <label class="form-label" for="heroTitle1">Headline Line 1</label>
+          <input class="form-control-admin" id="heroTitle1" name="hero_title_line1"
+                 type="text" placeholder="POWER YOUR"
+                 value="{{ settings.hero_title_line1 }}">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="heroTitle2">Headline Line 2 (Accent)</label>
+          <input class="form-control-admin" id="heroTitle2" name="hero_title_line2"
+                 type="text" placeholder="FUTURE"
+                 value="{{ settings.hero_title_line2 }}">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="heroTitle3">Headline Line 3</label>
+          <input class="form-control-admin" id="heroTitle3" name="hero_title_line3"
+                 type="text" placeholder="TECH"
+                 value="{{ settings.hero_title_line3 }}">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="heroSubtitle">Hero Description</label>
+        <textarea class="form-control-admin product-textarea" id="heroSubtitle"
+                  name="hero_subtitle" rows="3"
+                  placeholder="Short description shown under the homepage headline...">{{ settings.hero_subtitle }}</textarea>
+      </div>
+
+      <div class="form-row-3">
+        <div class="form-group">
+          <label class="form-label" for="heroStat1Num">Stat 1 Value &amp; Label</label>
+          <input class="form-control-admin" id="heroStat1Num" name="hero_stat1_num"
+                 type="text" placeholder="500+" value="{{ settings.hero_stat1_num }}" style="margin-bottom:0.5rem;">
+          <input class="form-control-admin" name="hero_stat1_label"
+                 type="text" placeholder="Products" value="{{ settings.hero_stat1_label }}">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="heroStat2Num">Stat 2 Value &amp; Label</label>
+          <input class="form-control-admin" id="heroStat2Num" name="hero_stat2_num"
+                 type="text" placeholder="50K+" value="{{ settings.hero_stat2_num }}" style="margin-bottom:0.5rem;">
+          <input class="form-control-admin" name="hero_stat2_label"
+                 type="text" placeholder="Customers" value="{{ settings.hero_stat2_label }}">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="heroStat3Num">Stat 3 Value &amp; Label</label>
+          <input class="form-control-admin" id="heroStat3Num" name="hero_stat3_num"
+                 type="text" placeholder="24/7" value="{{ settings.hero_stat3_num }}" style="margin-bottom:0.5rem;">
+          <input class="form-control-admin" name="hero_stat3_label"
+                 type="text" placeholder="Support" value="{{ settings.hero_stat3_label }}">
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Contact Us -->
+    <div class="settings-section">
+      <div class="settings-section-title">
+        <i class="fa fa-address-book"></i> Contact Us
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="contactAddress">Store Address</label>
+        <input class="form-control-admin" id="contactAddress" name="contact_address"
+               type="text" placeholder="123 Tech Street, Silicon Valley, CA 94025"
+               value="{{ settings.contact_address }}">
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="contactPhone">Phone Number</label>
+          <input class="form-control-admin" id="contactPhone" name="contact_phone"
+                 type="text" placeholder="+1 (555) 123-4567"
+                 value="{{ settings.contact_phone }}">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="contactEmail">Email Address</label>
+          <input class="form-control-admin" id="contactEmail" name="contact_email"
+                 type="email" placeholder="support@technova.com"
+                 value="{{ settings.contact_email }}">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="businessHours">Business Hours</label>
+        <textarea class="form-control-admin product-textarea" id="businessHours"
+                  name="business_hours" rows="3"
+                  placeholder="Monday - Friday: 9:00 AM - 6:00 PM&#10;Saturday: 10:00 AM - 4:00 PM&#10;Sunday: Closed">{{ settings.business_hours }}</textarea>
+        <span class="field-hint">Each new line appears on its own line on the Contact Us page.</span>
+      </div>
+    </div>
+
+    <!-- 3. About Us -->
+    <div class="settings-section">
+      <div class="settings-section-title">
+        <i class="fa fa-circle-info"></i> About Us
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="aboutStory">Our Story</label>
+        <textarea class="form-control-admin product-textarea" id="aboutStory"
+                  name="about_story" rows="4"
+                  placeholder="Tell customers about your store...">{{ settings.about_story }}</textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="aboutValues">Our Values</label>
+        <textarea class="form-control-admin product-textarea" id="aboutValues"
+                  name="about_values" rows="4"
+                  placeholder="Quality: We only sell authentic, high-quality products&#10;Innovation: We stay ahead with the latest tech trends">{{ settings.about_values }}</textarea>
+        <span class="field-hint">Enter one value per line using the format <strong>Title: Description</strong>.</span>
+      </div>
+    </div>
+
+    <div class="edit-actions">
+      <a href="{{ url_for('admin_bp.admin_dashboard') }}" class="btn-modal-cancel">
+        <i class="fa fa-arrow-left"></i> Back
+      </a>
+      <button type="submit" class="btn-modal-submit">
+        <i class="fa fa-check"></i> Save Settings
+      </button>
+    </div>
+  </form>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  var logoInput = document.getElementById('storeLogoInput');
+  var logoPreview = document.getElementById('storeLogoPreview');
+  var logoPlaceholder = document.getElementById('storeLogoPlaceholder');
+  var removeCheckbox = document.getElementById('removeLogoCheckbox');
+
+  logoInput.addEventListener('change', function () {
+    var file = this.files[0];
+    if (file) {
+      var reader = new FileReader();
+      reader.onload = function (e) {
+        logoPreview.src = e.target.result;
+        logoPreview.style.display = 'block';
+        logoPlaceholder.style.display = 'none';
+        if (removeCheckbox) removeCheckbox.checked = false;
+      };
+      reader.readAsDataURL(file);
+    }
+  });
+
+  var heroInput = document.getElementById('heroImageInput');
+  var heroPreview = document.getElementById('heroImagePreview');
+  var heroPlaceholder = document.getElementById('heroImagePlaceholder');
+  var removeHeroCheckbox = document.getElementById('removeHeroCheckbox');
+
+  heroInput.addEventListener('change', function () {
+    var file = this.files[0];
+    if (file) {
+      var reader = new FileReader();
+      reader.onload = function (e) {
+        heroPreview.src = e.target.result;
+        heroPreview.style.display = 'block';
+        heroPlaceholder.style.display = 'none';
+        if (removeHeroCheckbox) removeHeroCheckbox.checked = false;
+      };
+      reader.readAsDataURL(file);
+    }
+  });
+</script>
+{% endblock %}

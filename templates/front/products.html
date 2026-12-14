@@ -2,7 +2,7 @@
 <html lang="en">
 
 <head>
-  <title>Products — TechNova Store</title>
+  <title>Products — {{ site.store_name if site and site.store_name else 'TechNova' }} Store</title>
   {% include 'front/share/header.html' %}
   <link rel="stylesheet" href="/static/style/products.css">
 </head>

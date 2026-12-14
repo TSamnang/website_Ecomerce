@@ -6,10 +6,14 @@
   <!-- Brand -->
   <div class="sidebar-brand">
     <div class="sidebar-brand-icon">
+      {% if site and site.logo %}
+      <img src="{{ site.logo }}" alt="{{ site.store_name }}" style="width:100%;height:100%;object-fit:contain;border-radius:8px;padding:2px;">
+      {% else %}
       <i class="fa fa-bolt"></i>
+      {% endif %}
     </div>
     <div>
-      <div class="sidebar-brand-name">TechNova</div>
+      <div class="sidebar-brand-name">{{ site.store_name if site and site.store_name else 'TechNova' }}</div>
       <div class="sidebar-brand-sub">Admin Panel</div>
     </div>
   </div>
@@ -19,25 +23,48 @@
 
     <div class="sidebar-section-label">Main</div>
 
-    <a href="{{ url_for('admin_bp.admin_dashboard') }}" class="sidebar-nav-link {{ 'active' if module == 'dashboard' }}">
+    <a href="{{ url_for('admin_bp.admin_dashboard') }}"
+      class="sidebar-nav-link {{ 'active' if module == 'dashboard' }}">
       <i class="fa fa-th-large"></i>
       Dashboard
     </a>
 
+    <div class="sidebar-section-label">Catalog</div>
+
+    <a href="{{ url_for('admin_bp.admin_products') }}" class="sidebar-nav-link {{ 'active' if module == 'products' }}">
+      <i class="fa fa-box-open"></i>
+      Products
+    </a>
+
+    <a href="{{ url_for('admin_bp.admin_categories') }}"
+      class="sidebar-nav-link {{ 'active' if module == 'categories' }}">
+      <i class="fa fa-tags"></i>
+      Categories
+    </a>
+
     <div class="sidebar-section-label">People</div>
 
-    <a href="{{ url_for('admin_bp.admin_users') }}" class="sidebar-nav-link {{ 'active' if module in ['user', 'users', 'customers'] }}">
+    <a href="{{ url_for('admin_bp.admin_users') }}"
+      class="sidebar-nav-link {{ 'active' if module in ['user', 'users', 'customers'] }}">
       <i class="fa fa-users"></i>
       User
     </a>
 
     <div class="sidebar-section-label">Monitoring</div>
 
-    <a href="{{ url_for('admin_bp.admin_error_log') }}" class="sidebar-nav-link {{ 'active' if module in ['error_log', 'Error_Log'] }}">
+    <a href="{{ url_for('admin_bp.admin_error_log') }}"
+      class="sidebar-nav-link {{ 'active' if module in ['error_log', 'Error_Log'] }}">
       <i class="fa fa-shield-halved"></i>
       Error_Log
     </a>
 
+    <div class="sidebar-section-label">Configuration</div>
+
+    <a href="{{ url_for('admin_bp.admin_settings') }}"
+      class="sidebar-nav-link {{ 'active' if module == 'settings' }}">
+      <i class="fa fa-sliders"></i>
+      Store Settings
+    </a>
 
   </nav>
 

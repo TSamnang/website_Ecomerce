@@ -2,7 +2,7 @@
 <html lang="en">
 
 <head>
-  <title>TechNova — Next-Gen Computer Store</title>
+  <title>{{ site.store_name if site and site.store_name else 'TechNova' }} — {{ site.tagline if site and site.tagline else 'Next-Gen Computer Store' }}</title>
   {% include 'front/share/header.html' %}
 </head>
 
@@ -18,15 +18,20 @@
     <div class="container">
       <div class="row align-items-center g-5">
         <div class="col-lg-6 hero-content">
-          <div class="hero-eyebrow">New Collection 2025</div>
+          {% set h = site.to_dict() if site else {} %}
+          {% if h.get('hero_eyebrow', 'New Collection 2025') %}
+          <div class="hero-eyebrow">{{ h.get('hero_eyebrow', 'New Collection 2025') }}</div>
+          {% endif %}
           <h1 class="hero-title">
-            POWER YOUR<br>
-            <span class="line-2">FUTURE</span><br>
-            TECH
+            {% set hl1 = h.get('hero_title_line1', 'POWER YOUR') %}
+            {% set hl2 = h.get('hero_title_line2', 'FUTURE') %}
+            {% set hl3 = h.get('hero_title_line3', 'TECH') %}
+            {% if hl1 %}{{ hl1 }}{% if hl2 or hl3 %}<br>{% endif %}{% endif %}
+            {% if hl2 %}<span class="line-2">{{ hl2 }}</span>{% if hl3 %}<br>{% endif %}{% endif %}
+            {% if hl3 %}{{ hl3 }}{% endif %}
           </h1>
           <p class="hero-sub">
-            Discover cutting-edge laptops, desktops, and accessories engineered for performance. Built for creators,
-            gamers, and professionals.
+            {{ h.get('hero_subtitle', 'Discover cutting-edge laptops, desktops, and accessories engineered for performance. Built for creators, gamers, and professionals.') }}
           </p>
           <div class="hero-actions">
             <a href="{{url_for('front_bp.products')}}" class="btn-neon">
@@ -37,22 +42,31 @@
             </a>
           </div>
           <div class="hero-stats">
+            {% if h.get('hero_stat1_num', '500+') or h.get('hero_stat1_label', 'Products') %}
             <div>
-              <div class="hero-stat-num">500+</div>
-              <div class="hero-stat-label">Products</div>
+              <div class="hero-stat-num">{{ h.get('hero_stat1_num', '500+') }}</div>
+              <div class="hero-stat-label">{{ h.get('hero_stat1_label', 'Products') }}</div>
             </div>
+            {% endif %}
+            {% if h.get('hero_stat2_num', '50K+') or h.get('hero_stat2_label', 'Customers') %}
             <div>
-              <div class="hero-stat-num">50K+</div>
-              <div class="hero-stat-label">Customers</div>
+              <div class="hero-stat-num">{{ h.get('hero_stat2_num', '50K+') }}</div>
+              <div class="hero-stat-label">{{ h.get('hero_stat2_label', 'Customers') }}</div>
             </div>
+            {% endif %}
+            {% if h.get('hero_stat3_num', '24/7') or h.get('hero_stat3_label', 'Support') %}
             <div>
-              <div class="hero-stat-num">24/7</div>
-              <div class="hero-stat-label">Support</div>
+              <div class="hero-stat-num">{{ h.get('hero_stat3_num', '24/7') }}</div>
+              <div class="hero-stat-label">{{ h.get('hero_stat3_label', 'Support') }}</div>
             </div>
+            {% endif %}
           </div>
         </div>
         <div class="col-lg-6 text-center">
           <div class="hero-device">
+            {% if h.get('hero_image') %}
+            <img src="{{ h.get('hero_image') }}" alt="{{ h.get('store_name', 'TechNova') }}" class="hero-device-img" style="max-height:380px; object-fit:contain; border-radius:16px;">
+            {% else %}
             <svg class="hero-device-img" viewBox="0 0 480 360" xmlns="http://www.w3.org/2000/svg">
               <!-- Laptop base -->
               <rect x="40" y="240" width="400" height="20" rx="4" fill="#1a1d26" stroke="#00f5c4" stroke-width="1" />
@@ -81,6 +95,7 @@
               <line x1="60" y1="50" x2="420" y2="50" stroke="#00f5c4" stroke-width="0.5" opacity="0.3" />
               <line x1="60" y1="250" x2="420" y2="250" stroke="#00f5c4" stroke-width="0.5" opacity="0.3" />
             </svg>
+            {% endif %}
           </div>
         </div>
       </div>
@@ -246,7 +261,7 @@
     <div class="container">
       <div class="text-center mb-4">
         <div class="section-label justify-content-center">Why Us</div>
-        <h2 class="section-title">The <span class="neon-text">TechNova</span> Advantage</h2>
+        <h2 class="section-title">The <span class="neon-text">{{ site.store_name if site and site.store_name else 'TechNova' }}</span> Advantage</h2>
       </div>
       <div class="row g-4">
         <div class="col-sm-6 col-lg-3">

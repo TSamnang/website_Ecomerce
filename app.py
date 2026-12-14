@@ -23,7 +23,15 @@ cors.init_app(app, resources={
 
 # load model
 import models
-from models import ErrorLog
+from models import ErrorLog, SiteSetting
+
+
+@app.context_processor
+def inject_site_settings():
+    try:
+        return {"site": SiteSetting.get_settings()}
+    except Exception:
+        return {"site": None}
 
 app.register_blueprint(front_bp, url_prefix='/')
 

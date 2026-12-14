@@ -1,0 +1,42 @@
+{% extends 'admin/master.html' %}
+
+{% block title %}Add Category — TechNova Admin{% endblock %}
+{% block page_title %}Add Category{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="/static/admin/style/user/users.css">
+<link rel="stylesheet" href="/static/admin/style/user/add.css">
+<link rel="stylesheet" href="/static/admin/style/products.css">
+{% endblock %}
+
+{% block content %}
+
+<!-- Breadcrumb -->
+<nav class="page-breadcrumb" aria-label="breadcrumb">
+  <a href="{{ url_for('admin_bp.admin_dashboard') }}">Home</a>
+  <span class="sep">/</span>
+  <a href="{{ url_for('admin_bp.admin_categories') }}">Categories</a>
+  <span class="sep">/</span>
+  <span class="current">Add</span>
+</nav>
+
+<h1 class="users-page-title">
+  <i class="fa fa-circle-plus"></i> Add Category
+</h1>
+
+<div class="add-card">
+  <div class="add-card-header">
+    <i class="fa fa-tags"></i>
+    <h2>New Category</h2>
+  </div>
+
+  {% set form_action = url_for('admin_bp.add_category') %}
+  {% set category_id = None %}
+  {% set values = form_data or {} %}
+  {% set actions_class = 'add-actions' %}
+  {% set submit_icon = 'fa-plus' %}
+  {% set submit_label = 'Add Category' %}
+  {% include 'admin/categories/_form.html' %}
+</div>
+
+{% endblock %}

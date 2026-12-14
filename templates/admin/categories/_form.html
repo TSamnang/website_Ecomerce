@@ -1,0 +1,34 @@
+{% if error %}
+<div class="product-error-alert">
+  <i class="fa fa-circle-exclamation"></i> {{ error }}
+</div>
+{% endif %}
+
+<form id="categoryForm" method="POST" action="{{ form_action }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% if category_id %}
+  <input type="hidden" name="category_id" value="{{ category_id }}">
+  {% endif %}
+
+  <div class="form-group">
+    <label class="form-label" for="categoryName">Category Name</label>
+    <input class="form-control-admin" id="categoryName" name="name"
+           type="text" placeholder="e.g. Laptop"
+           value="{{ values.get('name', '') }}" required>
+  </div>
+
+  <div class="form-group">
+    <label class="form-label" for="categoryDescription">Description</label>
+    <textarea class="form-control-admin product-textarea" id="categoryDescription"
+              name="description" placeholder="Optional category description…">{{ values.get('description', '') }}</textarea>
+  </div>
+
+  <div class="{{ actions_class }}">
+    <a href="{{ url_for('admin_bp.admin_categories') }}" class="btn-modal-cancel">
+      <i class="fa fa-arrow-left"></i> Cancel
+    </a>
+    <button type="submit" class="btn-modal-submit">
+      <i class="fa {{ submit_icon }}"></i> {{ submit_label }}
+    </button>
+  </div>
+</form>

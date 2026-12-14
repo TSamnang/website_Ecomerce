@@ -1,0 +1,136 @@
+{% extends 'admin/master.html' %}
+
+{% block title %}Categories — TechNova Admin{% endblock %}
+{% block page_title %}Categories{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="/static/admin/style/user/users.css">
+<link rel="stylesheet" href="/static/admin/style/products.css">
+{% endblock %}
+
+{% block content %}
+
+<!-- Breadcrumb -->
+<nav class="page-breadcrumb" aria-label="breadcrumb">
+  <a href="{{ url_for('admin_bp.admin_dashboard') }}">Home</a>
+  <span class="sep">/</span>
+  <span class="current">Categories</span>
+</nav>
+
+<h1 class="users-page-title">
+  <i class="fa fa-tags"></i> Categories
+</h1>
+
+<!-- Mini stats -->
+{% set used_count = categories | selectattr('product_count', 'gt', 0) | list | length %}
+{% set empty_count = categories | selectattr('product_count', 'equalto', 0) | list | length %}
+<div class="users-stats-row">
+  <div class="users-stat-mini total">
+    <i class="fa fa-tags"></i>
+    <span>Total: <strong>{{ categories | length }}</strong></span>
+  </div>
+  <div class="users-stat-mini active-stat">
+    <i class="fa fa-box-open"></i>
+    <span>In Use: <strong>{{ used_count }}</strong></span>
+  </div>
+  <div class="users-stat-mini inactive-stat">
+    <i class="fa fa-folder-open"></i>
+    <span>Empty: <strong>{{ empty_count }}</strong></span>
+  </div>
+</div>
+
+<!-- Toolbar -->
+<div class="users-toolbar">
+  <div class="users-search-wrap">
+    <div class="users-search-input">
+      <i class="fa fa-magnifying-glass"></i>
+      <input type="text" id="categorySearchInput" placeholder="Search categories…">
+    </div>
+  </div>
+  <a href="{{ url_for('admin_bp.add_category_page') }}" class="btn-add-user" id="btnAddCategory">
+    <i class="fa fa-circle-plus"></i> Add Category
+  </a>
+</div>
+
+<!-- Table card -->
+<div class="users-table-card">
+  <table class="users-table" id="categoriesTable">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Description</th>
+        <th>Products</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody id="categoriesTableBody">
+      {% for cat in categories %}
+      <tr data-name="{{ cat.name | lower }}">
+        <td><span class="id-cell">{{ cat.id }}</span></td>
+        <td><span class="category-badge">{{ cat.name }}</span></td>
+        <td>
+          <span class="product-desc-sub" title="{{ cat.description }}">
+            {{ cat.description if cat.description else '—' }}
+          </span>
+        </td>
+        <td>
+          {% if cat.product_count > 0 %}
+          <span class="stock-badge in-stock">{{ cat.product_count }} product{{ 's' if cat.product_count != 1 }}</span>
+          {% else %}
+          <span class="stock-badge low-stock">0 products</span>
+          {% endif %}
+        </td>
+        <td>
+          <div class="action-btns">
+            <a href="{{ url_for('admin_bp.edit_category', category_id=cat.id) }}" class="action-btn edit" title="Edit">
+              <i class="fa fa-pen-to-square"></i>
+            </a>
+            <a href="{{ url_for('admin_bp.confirm_delete_category', category_id=cat.id) }}" class="action-btn delete" title="Delete">
+              <i class="fa fa-trash"></i>
+            </a>
+          </div>
+        </td>
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="5">
+          <div class="users-empty">
+            <i class="fa fa-tags"></i>
+            <p>No categories found.</p>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="users-pagination">
+    <span id="paginationInfo">
+      Showing <strong id="visibleCount">{{ categories | length }}</strong> of <strong>{{ categories | length }}</strong> categories
+    </span>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    var searchInput = document.getElementById('categorySearchInput');
+    var rows = Array.prototype.slice.call(document.querySelectorAll('#categoriesTableBody tr[data-name]'));
+    var visibleCount = document.getElementById('visibleCount');
+
+    searchInput.addEventListener('input', function () {
+      var q = (this.value || '').trim().toLowerCase();
+      var shown = 0;
+      rows.forEach(function (row) {
+        var show = !q || row.dataset.name.indexOf(q) !== -1;
+        row.style.display = show ? '' : 'none';
+        if (show) shown += 1;
+      });
+      if (visibleCount) visibleCount.textContent = shown;
+    });
+  })();
+</script>
+{% endblock %}

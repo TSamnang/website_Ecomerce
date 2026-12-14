@@ -1,0 +1,124 @@
+/* ══════════════════════════════════════════════
+   Admin Products Module Styles
+   Path: static/admin/style/products.css
+   ══════════════════════════════════════════════ */
+
+.product-thumb {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  border-radius: 8px;
+  background: var(--bg-card-2, rgba(255, 255, 255, 0.04));
+  border: 1px solid var(--border);
+  padding: 3px;
+}
+
+.product-name-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.product-desc-sub {
+  font-size: 0.74rem;
+  color: var(--text-500, #8a94a6);
+  max-width: 280px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.category-badge {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.73rem;
+  font-weight: 600;
+  background: var(--neon-dim);
+  color: var(--neon);
+  border: 1px solid rgba(37, 99, 235, 0.22);
+}
+
+.price-cell {
+  font-weight: 700;
+  font-family: var(--font-mono, monospace);
+  color: var(--text-100);
+}
+
+.stock-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.73rem;
+  font-weight: 600;
+}
+
+.stock-badge.in-stock {
+  background: rgba(16, 185, 129, 0.12);
+  color: #10b981;
+}
+
+.stock-badge.low-stock {
+  background: rgba(245, 158, 11, 0.14);
+  color: #f59e0b;
+}
+
+.stock-badge.out-stock {
+  background: rgba(239, 68, 68, 0.14);
+  color: #ef4444;
+}
+
+/* ── Product image upload box (add/edit) ── */
+.product-image-box {
+  position: relative;
+  width: 140px;
+  height: 140px;
+  border-radius: 14px;
+  cursor: pointer;
+  overflow: hidden;
+  border: 2px dashed var(--border-strong);
+  background: var(--bg-card-2, rgba(255, 255, 255, 0.03));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.product-image-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 8px;
+  transition: filter 0.25s;
+}
+
+.product-image-box:hover img {
+  filter: brightness(0.55);
+}
+
+.product-image-box .avatar-overlay {
+  border-radius: 14px;
+}
+
+.product-image-box:hover .avatar-overlay {
+  opacity: 1;
+}
+
+.product-textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+
+.product-error-alert {
+  margin: 0 0 1.2rem 0;
+  padding: 0.85rem 1.1rem;
+  background: rgba(255, 80, 80, 0.12);
+  border: 1px solid rgba(255, 80, 80, 0.4);
+  border-radius: 8px;
+  color: #ff6b6b;
+  font-size: 0.88rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
