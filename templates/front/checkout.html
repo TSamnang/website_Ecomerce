@@ -20,17 +20,17 @@
         <div class="form-row">
           <div>
             <label for="fname" class="form-label">First Name</label>
-            <input type="text" class="form-control" id="fname" name="fname" placeholder="John" required>
+            <input type="text" class="form-control" id="fname" name="fname" placeholder="John" value="{{ prefill_fname or '' }}" required>
           </div>
           <div>
             <label for="lname" class="form-label">Last Name</label>
-            <input type="text" class="form-control" id="lname" name="lname" placeholder="Doe" required>
+            <input type="text" class="form-control" id="lname" name="lname" placeholder="Doe" value="{{ prefill_lname or '' }}" required>
           </div>
         </div>
         <div class="form-row">
           <div>
             <label for="email" class="form-label">Email Address</label>
-            <input type="email" class="form-control" id="email" name="email" placeholder="john@example.com">
+            <input type="email" class="form-control" id="email" name="email" placeholder="john@example.com" value="{{ prefill_email or '' }}">
           </div>
           <div>
             <label for="phone" class="form-label">Phone Number</label>
@@ -54,9 +54,7 @@
         <div class="mb-3">
           <label for="payment_method" class="form-label">Payment Method</label>
           <select class="form-control" id="payment_method" name="payment_method">
-            <option value="KHQR">KHQR (Scan QR to Pay)</option>
-            <option value="Cash on Delivery">Cash on Delivery (COD)</option>
-            <option value="Bank Transfer">Bank Transfer</option>
+            <option value="KHQR" selected>KHQR (Scan QR to Pay)</option>
           </select>
         </div>
       </form>

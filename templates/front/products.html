@@ -61,24 +61,32 @@
         </div>
 
         <!-- Price Range -->
+        {% set price_ns = namespace(max_p=0) %}
+        {% for p in products %}
+          {% if p.price > price_ns.max_p %}
+            {% set price_ns.max_p = p.price %}
+          {% endif %}
+        {% endfor %}
+        {% set slider_max = (((price_ns.max_p / 100) | int) + 1) * 100 if price_ns.max_p > 0 else 3000 %}
+        {% if slider_max < 100 %}{% set slider_max = 100 %}{% endif %}
         <div class="filter-section">
           <div class="filter-section-title">Price Range</div>
           <div class="price-inputs">
             <div class="price-input-wrap">
               <label>Min $</label>
-              <input type="number" class="price-input" id="priceMin" value="0" min="0" oninput="applyFilters()">
+              <input type="number" class="price-input" id="priceMin" value="0" min="0" max="{{ slider_max }}" oninput="applyFilters()">
             </div>
             <span class="price-sep">–</span>
             <div class="price-input-wrap">
               <label>Max $</label>
-              <input type="number" class="price-input" id="priceMax" value="3000" min="0" oninput="applyFilters()">
+              <input type="number" class="price-input" id="priceMax" value="{{ slider_max }}" min="0" max="{{ slider_max }}" oninput="onMaxInputChange(this)">
             </div>
           </div>
-          <input type="range" class="range-slider" id="priceSlider" min="0" max="3000" value="3000"
+          <input type="range" class="range-slider" id="priceSlider" min="0" max="{{ slider_max }}" value="{{ slider_max }}"
             oninput="onSliderChange(this)">
           <div class="price-range-labels">
             <span>$0</span>
-            <span id="sliderLabel">$3000</span>
+            <span id="sliderLabel">${{ slider_max }}</span>
           </div>
         </div>
 
@@ -131,14 +139,20 @@
         <!-- Product Grid -->
         <div class="product-grid" id="productGrid">
           {% for product in products %}
-          <div class="product-card">
+          <div class="product-card"
+               data-index="{{ loop.index0 }}"
+               data-name="{{ product.name }}"
+               data-category="{{ product.category }}"
+               data-price="{{ product.price }}"
+               data-stock="{{ product.stock }}"
+               data-description="{{ product.description or '' }}">
             <div class="product-img">
               <img src="{{ product.image }}" alt="{{ product.name }}">
             </div>
             <div class="product-info">
               <div class="product-name">{{ product.name }}</div>
               <div class="product-specs">{{ product.category }}</div>
-              <div class="product-price">${{ product.price }}</div>
+              <div class="product-price">${{ "%.2f"|format(product.price) }}</div>
               <div class="product-card-btns">
                 <a href="{{ url_for('front_bp.product_detail', product_id=product.id) }}" class="btn-view-product">
                   <i class="fa fa-eye"></i> View Product
@@ -151,6 +165,14 @@
           </div>
           {% endfor %}
 
+          <div class="no-results" id="noResultsBox" style="display: none;">
+            <i class="fa fa-search"></i>
+            <h3>No products match your filters</h3>
+            <p class="mb-3" style="font-size: 0.88rem;">Try adjusting your category, price range, or search keyword.</p>
+            <button type="button" class="btn-neon" onclick="clearAllFilters()">
+              <i class="fa fa-rotate-left"></i> Clear All Filters
+            </button>
+          </div>
         </div>
       </div>
 
@@ -159,6 +181,206 @@
 
   {% include 'front/share/footer.html' %}
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    (function () {
+      const grid = document.getElementById('productGrid');
+      const cards = Array.from(grid.querySelectorAll('.product-card'));
+      const noResultsBox = document.getElementById('noResultsBox');
+      const visibleCountEl = document.getElementById('visibleCount');
+      const activeFiltersEl = document.getElementById('activeFilters');
+      const searchInput = document.getElementById('searchInput');
+      const sortSelect = document.getElementById('sortSelect');
+      const priceMinInput = document.getElementById('priceMin');
+      const priceMaxInput = document.getElementById('priceMax');
+      const priceSlider = document.getElementById('priceSlider');
+      const sliderLabel = document.getElementById('sliderLabel');
+      const stockToggle = document.getElementById('stockToggle');
+      const clearAllBtn = document.getElementById('clearAllBtn');
+      const filterSidebar = document.getElementById('filterSidebar');
+      const defaultMaxPrice = parseFloat(priceSlider.max) || 3000;
+
+      let inStockOnly = false;
+
+      window.onSliderChange = function (slider) {
+        priceMaxInput.value = slider.value;
+        sliderLabel.textContent = '$' + slider.value;
+        applyFilters();
+      };
+
+      window.onMaxInputChange = function (input) {
+        const val = parseFloat(input.value);
+        if (!isNaN(val)) {
+          const clamped = Math.max(0, Math.min(defaultMaxPrice, val));
+          priceSlider.value = clamped;
+          sliderLabel.textContent = '$' + clamped;
+        }
+        applyFilters();
+      };
+
+      window.toggleStock = function () {
+        inStockOnly = !inStockOnly;
+        stockToggle.classList.toggle('on', inStockOnly);
+        applyFilters();
+      };
+
+      window.toggleSidebar = function () {
+        filterSidebar.classList.toggle('open');
+      };
+
+      window.setView = function (mode) {
+        const gridBtn = document.getElementById('gridViewBtn');
+        const listBtn = document.getElementById('listViewBtn');
+        if (mode === 'list') {
+          grid.classList.add('list-mode');
+          listBtn.classList.add('active');
+          gridBtn.classList.remove('active');
+        } else {
+          grid.classList.remove('list-mode');
+          gridBtn.classList.add('active');
+          listBtn.classList.remove('active');
+        }
+      };
+
+      function createChip(label, onRemove) {
+        const chip = document.createElement('span');
+        chip.className = 'filter-chip';
+        chip.textContent = label + ' ';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('aria-label', 'Remove filter ' + label);
+        btn.innerHTML = '&times;';
+        btn.addEventListener('click', onRemove);
+        chip.appendChild(btn);
+        return chip;
+      }
+
+      function renderActiveChips(selectedCats, minP, maxP, query) {
+        activeFiltersEl.innerHTML = '';
+
+        selectedCats.forEach(function (cat) {
+          activeFiltersEl.appendChild(createChip(cat, function () {
+            document.querySelectorAll('.cat-checkbox').forEach(function (cb) {
+              if (cb.value === cat) cb.checked = false;
+            });
+            applyFilters();
+          }));
+        });
+
+        if (minP > 0 || maxP < defaultMaxPrice) {
+          activeFiltersEl.appendChild(createChip('$' + minP + ' – $' + maxP, function () {
+            priceMinInput.value = 0;
+            priceMaxInput.value = defaultMaxPrice;
+            priceSlider.value = defaultMaxPrice;
+            sliderLabel.textContent = '$' + defaultMaxPrice;
+            applyFilters();
+          }));
+        }
+
+        if (inStockOnly) {
+          activeFiltersEl.appendChild(createChip('In Stock Only', function () {
+            inStockOnly = false;
+            stockToggle.classList.remove('on');
+            applyFilters();
+          }));
+        }
+
+        if (query) {
+          activeFiltersEl.appendChild(createChip('Search: "' + query + '"', function () {
+            searchInput.value = '';
+            applyFilters();
+          }));
+        }
+      }
+
+      window.applyFilters = function () {
+        const selectedCats = Array.from(document.querySelectorAll('.cat-checkbox:checked')).map(function (cb) {
+          return cb.value;
+        });
+        const minP = parseFloat(priceMinInput.value);
+        const maxP = parseFloat(priceMaxInput.value);
+        const effMin = isNaN(minP) ? 0 : minP;
+        const effMax = isNaN(maxP) ? Infinity : maxP;
+        const query = (searchInput.value || '').trim().toLowerCase();
+        const sortBy = sortSelect.value;
+
+        // Sort cards first
+        const sorted = cards.slice().sort(function (a, b) {
+          const priceA = parseFloat(a.dataset.price) || 0;
+          const priceB = parseFloat(b.dataset.price) || 0;
+          const nameA = (a.dataset.name || '').toLowerCase();
+          const nameB = (b.dataset.name || '').toLowerCase();
+          const idxA = parseInt(a.dataset.index, 10) || 0;
+          const idxB = parseInt(b.dataset.index, 10) || 0;
+
+          if (sortBy === 'price-asc') return priceA - priceB;
+          if (sortBy === 'price-desc') return priceB - priceA;
+          if (sortBy === 'name-asc') return nameA.localeCompare(nameB);
+          if (sortBy === 'name-desc') return nameB.localeCompare(nameA);
+          return idxA - idxB;
+        });
+
+        let visibleCount = 0;
+        sorted.forEach(function (card) {
+          const cat = card.dataset.category || '';
+          const price = parseFloat(card.dataset.price) || 0;
+          const stock = parseInt(card.dataset.stock, 10) || 0;
+          const hay = ((card.dataset.name || '') + ' ' + cat + ' ' + (card.dataset.description || '')).toLowerCase();
+
+          const matchCat = selectedCats.length === 0 || selectedCats.includes(cat);
+          const matchPrice = price >= effMin && price <= effMax;
+          const matchStock = !inStockOnly || stock > 0;
+          const matchQuery = !query || hay.includes(query);
+
+          const show = matchCat && matchPrice && matchStock && matchQuery;
+          card.style.display = show ? '' : 'none';
+          if (show) visibleCount++;
+          grid.appendChild(card);
+        });
+
+        // Keep noResultsBox at the end of grid
+        grid.appendChild(noResultsBox);
+        noResultsBox.style.display = visibleCount === 0 ? 'block' : 'none';
+        visibleCountEl.textContent = visibleCount;
+
+        renderActiveChips(selectedCats, effMin, isFinite(effMax) ? effMax : defaultMaxPrice, (searchInput.value || '').trim());
+      };
+
+      window.clearAllFilters = function () {
+        document.querySelectorAll('.cat-checkbox').forEach(function (cb) {
+          cb.checked = false;
+        });
+        priceMinInput.value = 0;
+        priceMaxInput.value = defaultMaxPrice;
+        priceSlider.value = defaultMaxPrice;
+        sliderLabel.textContent = '$' + defaultMaxPrice;
+        inStockOnly = false;
+        stockToggle.classList.remove('on');
+        searchInput.value = '';
+        sortSelect.value = 'default';
+        applyFilters();
+      };
+
+      if (clearAllBtn) {
+        clearAllBtn.addEventListener('click', window.clearAllFilters);
+      }
+
+      // Support optional URL query params (?category=Laptop&q=dell)
+      const params = new URLSearchParams(window.location.search);
+      const urlCat = params.get('category');
+      const urlQ = params.get('q');
+      if (urlCat) {
+        document.querySelectorAll('.cat-checkbox').forEach(function (cb) {
+          if (cb.value.toLowerCase() === urlCat.toLowerCase()) cb.checked = true;
+        });
+      }
+      if (urlQ) {
+        searchInput.value = urlQ;
+      }
+      if (urlCat || urlQ) {
+        applyFilters();
+      }
+    })();
+  </script>
 
 </body>
 

@@ -14,6 +14,7 @@ from models import (
     VALID_PAYMENT_STATUS_KEYS,
 )
 from helper import login_required
+from bakong_service import verify_khqr_payment
 
 
 def _restock_order_items(order):
@@ -367,6 +368,49 @@ def admin_order_mark_paid(order_id):
     )
     db.session.commit()
     flash(f"Payment confirmed for {order.order_number}.", "success")
+    return redirect(url_for('admin_bp.admin_order_detail', order_id=order.id))
+
+
+@admin_bp.post('/orders/<int:order_id>/verify-bakong')
+@login_required
+def admin_order_verify_bakong(order_id):
+    order = db.session.get(Order, order_id)
+    if not order:
+        flash("Order not found.", "error")
+        return redirect(url_for('admin_bp.admin_orders'))
+
+    if not order.khqr_md5:
+        flash("This order has no Bakong KHQR MD5 reference.", "error")
+        return redirect(url_for('admin_bp.admin_order_detail', order_id=order.id))
+
+    result = verify_khqr_payment(order.khqr_md5)
+    if not result.get("configured"):
+        flash(result.get("error") or "BAKONG_TOKEN is not configured in .env.", "error")
+        return redirect(url_for('admin_bp.admin_order_detail', order_id=order.id))
+
+    if result.get("paid"):
+        old_status = order.status
+        order.payment_status = "paid"
+        note = f"Payment verified live via Bakong API (MD5: {order.khqr_md5[:10]}...)"
+        if order.status == "pending":
+            order.status = "confirmed"
+            note += " | Order auto-confirmed"
+        db.session.add(
+            OrderStatusHistory(
+                order_id=order.id,
+                from_status=old_status,
+                to_status=order.status,
+                note=note,
+                changed_by=session.get('username') or 'Admin',
+            )
+        )
+        db.session.commit()
+        flash(f"Bakong confirmed PAID for {order.order_number}!", "success")
+    elif result.get("error"):
+        flash(f"Bakong API error: {result['error']}", "error")
+    else:
+        flash(f"Bakong status for {order.order_number}: {result.get('status', 'UNPAID')}.", "error")
+
     return redirect(url_for('admin_bp.admin_order_detail', order_id=order.id))
 
 

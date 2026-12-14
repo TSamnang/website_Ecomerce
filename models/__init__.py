@@ -4,3 +4,4 @@ from models.product import *
 from models.category import *
 from models.site_setting import *
 from models.order import *
+from models.token_blocklist import *

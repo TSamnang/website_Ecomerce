@@ -46,6 +46,15 @@
   </div>
 
   <div class="order-detail-actions">
+    {% if order.khqr_md5 and order.payment_status != 'paid' and order.status not in ['cancelled', 'refunded'] %}
+    <form method="POST" action="{{ url_for('admin_bp.admin_order_verify_bakong', order_id=order.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn-order-outline" title="Check payment status live with Bakong API">
+        <i class="fa fa-qrcode"></i> Verify Bakong
+      </button>
+    </form>
+    {% endif %}
+
     {% if order.payment_status != 'paid' and order.status not in ['cancelled', 'refunded'] %}
     <form method="POST" action="{{ url_for('admin_bp.admin_order_mark_paid', order_id=order.id) }}">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -305,6 +314,12 @@
         <span class="order-info-label">Payment Method</span>
         <span class="order-info-val">{{ order.payment_method }}</span>
       </div>
+      {% if order.khqr_md5 %}
+      <div class="order-info-row">
+        <span class="order-info-label">Bakong MD5</span>
+        <span class="order-info-val" style="font-family:var(--font-mono); font-size:0.76rem;">{{ order.khqr_md5 }}</span>
+      </div>
+      {% endif %}
       <div class="order-info-row">
         <span class="order-info-label">Inventory State</span>
         <span class="order-info-val">

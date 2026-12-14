@@ -1,86 +1,96 @@
 from admin import admin_bp
-from flask import render_template, request, session, redirect, url_for
-from sqlalchemy import text
-from werkzeug.security import generate_password_hash, check_password_hash
-from extensions import db, limiter
+from flask import render_template, request, session, redirect, url_for, make_response, flash
+from sqlalchemy import func, or_
+from werkzeug.security import check_password_hash
+from flask_jwt_extended import unset_jwt_cookies
+from extensions import limiter
+from models import User
+from helper import issue_user_jwt_cookies, revoke_current_jwt
 from security_notify import send_security_alert
 
 
 @admin_bp.get('/login')
-@limiter.limit("5 per minute")
+@limiter.limit("10 per minute")
 def admin_login():
     module = 'login'
     return render_template('admin/admin_login.html', module=module)
 
+
 @admin_bp.post('/login')
-@limiter.limit("3 per minute")
+@limiter.limit("5 per minute")
 def admin_do_login():
     module = 'login'
     form = request.form
-    username = form.get('username', '').strip()
-    password = form.get('password', '')
+    identifier = (form.get('username') or '').strip()
+    password = form.get('password') or ''
 
-    sql  = text("SELECT * FROM user WHERE username = :username")
-    user = db.session.execute(sql, {"username": username}).fetchone()
+    user = User.query.filter(
+        or_(
+            func.lower(User.username) == identifier.lower(),
+            func.lower(User.email) == identifier.lower(),
+        )
+    ).first()
 
-    if user:
-        #check password
-        if check_password_hash(user[3], password):
-            session.clear()
-            session['is_login'] = True
-            session['user_id'] = user[0]
-            session['username'] = user[1]
-            session['email'] = user[2]
-            session['profile_pic'] = user[4]
-
+    if user and check_password_hash(user.password, password):
+        if (user.role or '').strip().lower() != 'admin':
             send_security_alert(
-                "Admin Login Successful",
+                "Unauthorized Admin Login Attempt (Non-Admin Role)",
                 {
-                    "Username": username,
-                    "Email": user[2],
+                    "Username": user.username,
+                    "Email": user.email,
+                    "Role": user.role,
                     "IP Address": request.remote_addr,
                     "User-Agent": request.headers.get("User-Agent", "Unknown"),
                 }
             )
-
-            return redirect(url_for('admin_bp.admin_dashboard'))
-        else:
-            send_security_alert(
-                "Failed Login Attempt (Wrong Password)",
-                {
-                    "Username": username,
-                    "IP Address": request.remote_addr,
-                    "User-Agent": request.headers.get("User-Agent", "Unknown"),
-                }
-            )
+            flash("Access denied. This account does not have admin privileges.", "danger")
             return render_template('admin/admin_login.html', module=module)
-    else:
+
+        session.clear()
+        session['is_login'] = True
+        session['user_id'] = user.user_id
+        session['username'] = user.username
+        session['email'] = user.email
+        session['profile_pic'] = user.profile_pic
+        session['role'] = 'admin'
+        # Also keep storefront user state synced
+        session['customer_logged_in'] = True
+        session['customer_id'] = user.user_id
+        session['customer_name'] = user.username
+        session['customer_email'] = user.email
+        session['customer_role'] = 'admin'
+
         send_security_alert(
-            "Failed Login Attempt (User Not Found)",
+            "Admin Login Successful",
             {
-                "Username": username,
+                "Username": user.username,
+                "Email": user.email,
                 "IP Address": request.remote_addr,
                 "User-Agent": request.headers.get("User-Agent", "Unknown"),
             }
         )
-        return render_template('admin/admin_login.html', module=module)
 
+        response = make_response(redirect(url_for('admin_bp.admin_dashboard')))
+        issue_user_jwt_cookies(response, user)
+        return response
 
-
-
-
-# @app.before_request
-# def before_request():
-#     path = request.path
-#     if 'admin' in path:
-#         if session.get('is_login'):
-#             return redirect(url_for('admin_dashboard'))
-#         else:
-#             return redirect(url_for('admin_login'))
-#     return None
+    reason = "Failed Login Attempt (Wrong Password)" if user else "Failed Login Attempt (User Not Found)"
+    send_security_alert(
+        reason,
+        {
+            "Username": identifier,
+            "IP Address": request.remote_addr,
+            "User-Agent": request.headers.get("User-Agent", "Unknown"),
+        }
+    )
+    flash("Invalid username or password.", "danger")
+    return render_template('admin/admin_login.html', module=module)
 
 
 @admin_bp.get('/logout')
 def admin_logout():
+    revoke_current_jwt()
     session.clear()
-    return redirect(url_for('admin_bp.admin_dashboard'))
+    response = make_response(redirect(url_for('admin_bp.admin_login')))
+    unset_jwt_cookies(response)
+    return response

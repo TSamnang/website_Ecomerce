@@ -21,9 +21,6 @@ PAYMENT_STATUSES = [
 
 PAYMENT_METHODS = [
     "KHQR",
-    "Cash on Delivery",
-    "Bank Transfer",
-    "Credit Card",
 ]
 
 NEXT_STATUS_FLOW = {
@@ -60,6 +57,7 @@ class Order(db.Model):
     # Payment & lifecycle
     payment_method = db.Column(db.String(50), nullable=False, default="KHQR")
     payment_status = db.Column(db.String(30), nullable=False, default="pending")
+    khqr_md5 = db.Column(db.String(64), nullable=True, index=True)
     status = db.Column(db.String(30), nullable=False, default="pending", index=True)
 
     # Fulfillment tracking
@@ -116,6 +114,7 @@ class Order(db.Model):
             "total": round(self.total, 2),
             "payment_method": self.payment_method,
             "payment_status": self.payment_status,
+            "khqr_md5": self.khqr_md5 or "",
             "status": self.status,
             "carrier": self.carrier or "",
             "tracking_number": self.tracking_number or "",

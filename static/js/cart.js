@@ -33,6 +33,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function triggerCartEffects(newCount) {
     if (navCartBadge) {
       navCartBadge.textContent = newCount;
+      navCartBadge.classList.toggle('has-items', newCount > 0);
       navCartBadge.classList.remove('pop');
       void navCartBadge.offsetWidth; // re-flow
       navCartBadge.classList.add('pop');
@@ -154,26 +155,36 @@ document.addEventListener('DOMContentLoaded', () => {
       showCartToast('Added to cart!');
     });
 
-    // Send async request to update cookie/cart on server
+    // Send async request to update cookie/cart on server (with CSRF token)
+    const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+    const csrfToken = csrfMeta ? csrfMeta.getAttribute('content') : '';
+
     fetch('/api/add-to-cart', {
       method: 'POST',
+      credentials: 'same-origin',
       headers: {
         'Content-Type': 'application/json',
-        'Accept': 'application/json'
+        'Accept': 'application/json',
+        'X-CSRFToken': csrfToken
       },
       body: JSON.stringify({
         product_id: productId,
         qty: qty
       })
     })
-      .then(res => res.json())
+      .then(res => {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
       .then(data => {
         if (data && data.cart_count !== undefined) {
           navCartBadge.textContent = data.cart_count;
+          navCartBadge.classList.toggle('has-items', data.cart_count > 0);
         }
       })
       .catch(err => {
-        console.error('Failed to sync cart:', err);
+        console.error('Failed to sync cart, falling back to direct navigation:', err);
+        window.location.href = btn.href;
       });
   });
 });

@@ -5,6 +5,33 @@
   <title>Payment — {{ site.store_name if site and site.store_name else 'TechNova' }} Store</title>
   {% include 'front/share/header.html' %}
   <link rel="stylesheet" href="/static/style/payment.css">
+  <style>
+    .khqr-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.4rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-top: 0.85rem;
+      background: rgba(245, 158, 11, 0.14);
+      color: #b45309;
+    }
+    .khqr-status-pill.paid {
+      background: rgba(16, 185, 129, 0.16);
+      color: #059669;
+    }
+    .khqr-status-pill.scanned {
+      background: rgba(37, 99, 235, 0.14);
+      color: #2563eb;
+    }
+    .khqr-meta-line {
+      font-size: 0.8rem;
+      color: var(--text-400, #64748b);
+      margin-top: 0.4rem;
+    }
+  </style>
 </head>
 
 <body>
@@ -12,26 +39,48 @@
 
   <main class="container">
     <div class="payment-wrapper">
-      <h1 class="payment-title">Scan to Pay</h1>
-      <p class="payment-sub">Complete your transaction securely using QR payment</p>
+      <h1 class="payment-title">Scan Bakong KHQR to Pay</h1>
+      <p class="payment-sub">Scan with Bakong, ABA, ACLEDA, Wing, or any KHQR-supported banking app</p>
 
       <div class="qr-card">
-        <img class="qr-code-img" src="/static/images/KHQR.jpg" alt="KHQR Scan to Pay">
-
-        {% if total %}
-        <div class="payment-amount">${{ "%.2f"|format(total) }}</div>
+        {% if khqr and khqr.configured and khqr.qr_image %}
+          <img class="qr-code-img" src="{{ khqr.qr_image }}" alt="Bakong KHQR Code">
+          <div class="payment-amount">
+            {% if khqr.currency == 'KHR' %}
+              {{ "{:,}".format(khqr.amount) }} ៛
+            {% else %}
+              ${{ "%.2f"|format(khqr.amount) }}
+            {% endif %}
+          </div>
+          <div class="khqr-meta-line">
+            Merchant: <strong>{{ khqr.merchant_name }}</strong> · Ref: <code>{{ khqr.bill_number }}</code>
+          </div>
+          {% if khqr.can_verify %}
+          <div id="khqrStatusPill" class="khqr-status-pill">
+            <i class="fas fa-spinner fa-spin"></i>
+            <span id="khqrStatusText">Waiting for payment…</span>
+          </div>
+          {% endif %}
         {% else %}
-        <div class="payment-amount">$0.00</div>
+          <img class="qr-code-img" src="/static/images/KHQR.jpg" alt="KHQR Scan to Pay">
+          <div class="payment-amount">${{ "%.2f"|format(total or 0) }}</div>
+          {% if khqr and khqr.error %}
+          <div class="khqr-meta-line">{{ khqr.error }}</div>
+          {% endif %}
         {% endif %}
       </div>
 
       <div class="payment-instructions">
-        <p>Please scan the QR code above with your mobile banking app or e-wallet.</p>
-        <p>Once you complete the transfer, click <strong>Confirm Payment</strong> below to finish your order.</p>
+        <p>Please scan the KHQR code above with your mobile banking app.</p>
+        {% if khqr and khqr.configured and khqr.can_verify %}
+        <p>This page checks Bakong automatically every few seconds, or click <strong>Confirm Payment</strong> once transferred.</p>
+        {% else %}
+        <p>Once you complete the transfer, click <strong>Confirm Payment</strong> below to submit your order.</p>
+        {% endif %}
       </div>
 
-      <form action="{{ url_for('front_bp.complete_order') }}" method="POST" class="payment-actions">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <form id="completeOrderForm" action="{{ url_for('front_bp.complete_order') }}" method="POST" class="payment-actions">
+        <input type="hidden" name="csrf_token" id="csrfTokenInput" value="{{ csrf_token() }}">
         <input type="hidden" name="fname" value="{{ fname }}">
         <input type="hidden" name="lname" value="{{ lname }}">
         <input type="hidden" name="email" value="{{ email }}">
@@ -39,14 +88,15 @@
         <input type="hidden" name="address" value="{{ address }}">
         <input type="hidden" name="city" value="{{ city }}">
         <input type="hidden" name="zip" value="{{ zip_code }}">
-        <input type="hidden" name="payment_method" value="{{ payment_method or 'KHQR' }}">
+        <input type="hidden" name="payment_method" value="KHQR">
+        <input type="hidden" name="khqr_md5" id="khqrMd5Input" value="{{ khqr.md5 if khqr and khqr.md5 else '' }}">
         <button type="submit" class="btn-confirm">Confirm Payment</button>
-        <a href="{{ url_for('front_bp.checkout') }}" class="btn-cancel">Cancel & Go Back</a>
+        <a href="{{ url_for('front_bp.checkout') }}" class="btn-cancel">Cancel &amp; Go Back</a>
       </form>
 
       <div class="secure-badge">
         <i class="fas fa-shield-alt" style="color: var(--neon); font-size: 0.95rem;"></i>
-        Secure 256-bit SSL encrypted connection
+        Powered by Bakong KHQR · Secure encrypted checkout
       </div>
     </div>
   </main>
@@ -54,6 +104,50 @@
   {% include 'front/share/footer.html' %}
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  {% if payment_method == 'KHQR' and khqr and khqr.configured and khqr.can_verify and khqr.md5 %}
+  <script>
+    (function () {
+      var md5 = document.getElementById('khqrMd5Input').value;
+      var csrfToken = document.getElementById('csrfTokenInput').value;
+      var pill = document.getElementById('khqrStatusPill');
+      var statusText = document.getElementById('khqrStatusText');
+      var form = document.getElementById('completeOrderForm');
+      var stopped = false;
+
+      async function pollBakong() {
+        if (stopped || !md5) return;
+        try {
+          var resp = await fetch("{{ url_for('front_bp.check_bakong_payment') }}", {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-CSRFToken': csrfToken
+            },
+            body: JSON.stringify({ md5: md5 })
+          });
+          if (!resp.ok) return;
+          var data = await resp.json();
+          if (data.paid) {
+            stopped = true;
+            pill.className = 'khqr-status-pill paid';
+            pill.innerHTML = '<i class="fas fa-circle-check"></i> <span>Payment received! Completing order…</span>';
+            setTimeout(function () { form.submit(); }, 700);
+          } else if (data.status === 'SCANNED') {
+            pill.className = 'khqr-status-pill scanned';
+            statusText.textContent = 'QR scanned — waiting for transfer confirmation…';
+          } else if (data.status === 'EXPIRED') {
+            stopped = true;
+            statusText.textContent = 'QR expired. Please go back and regenerate.';
+          }
+        } catch (err) {
+          // Ignore transient network errors and retry on next tick
+        }
+      }
+
+      setInterval(pollBakong, 4000);
+    })();
+  </script>
+  {% endif %}
 </body>
 
 </html>

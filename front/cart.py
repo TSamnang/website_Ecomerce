@@ -11,26 +11,30 @@ def cart():
     product_id = request.args.get('product_id')
 
     cart_list = request.cookies.get('cart_list')
-    cart_list = json.loads(cart_list) if cart_list else []
+    try:
+        cart_list = json.loads(cart_list) if cart_list else []
+    except Exception:
+        cart_list = []
 
     if product_id:
         qty = max(1, request.args.get('qty', 1, type=int))
+        pid_str = str(product_id)
 
-        duplicate_product_id = [item['id'] for item in cart_list]
-
-        if product_id in duplicate_product_id:
-            for item in cart_list:
-                if item['id'] == product_id:
-                    item['qty'] += qty
-        else:
+        found = False
+        for item in cart_list:
+            if str(item.get('id')) == pid_str:
+                item['qty'] = int(item.get('qty', 1)) + qty
+                found = True
+                break
+        if not found:
             cart_list.append({
-                'id': product_id,
+                'id': pid_str,
                 'qty': qty
             })
 
         # Save raw cart and redirect to clean URL
         raw_cart = [
-            {'id': item['id'], 'qty': item['qty']}
+            {'id': str(item['id']), 'qty': int(item['qty'])}
             for item in cart_list
         ]
 
@@ -113,7 +117,7 @@ def add_to_cart_api():
     except Exception:
         cart_list = []
 
-    if product_id:
+    if product_id and get_product_by_id(product_id):
         found = False
         for item in cart_list:
             if str(item.get('id')) == str(product_id):

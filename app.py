@@ -1,10 +1,10 @@
-from flask import Flask, render_template, request, session
+from flask import Flask, render_template, request, session, jsonify, redirect, url_for
 from config import Config
 from front import front_bp
 from api import api_bp
 from admin import admin_bp
 from security_notify import send_security_alert
-from extensions import csrf, cors, db, migrate, limiter
+from extensions import csrf, cors, db, migrate, limiter, jwt
 app = Flask(__name__)
 app.config.from_object(Config)
 
@@ -15,6 +15,7 @@ migrate.init_app(app, db)
 
 limiter.init_app(app)
 csrf.init_app(app)
+jwt.init_app(app)
 
 cors.init_app(app, resources={
     r"/api/*": {"origins": "http://localhost:4200"}
@@ -23,7 +24,46 @@ cors.init_app(app, resources={
 
 # load model
 import models
-from models import ErrorLog, SiteSetting, Order
+from models import ErrorLog, SiteSetting, Order, TokenBlocklist
+
+
+@jwt.token_in_blocklist_loader
+def check_if_token_revoked(jwt_header, jwt_payload):
+    jti = jwt_payload.get("jti")
+    if not jti:
+        return True
+    try:
+        return TokenBlocklist.query.filter_by(jti=jti).first() is not None
+    except Exception:
+        return False
+
+
+def _jwt_error_response(message, status_code=401):
+    if request.path.startswith("/api/"):
+        return jsonify({"error": message}), status_code
+    if request.path.startswith("/admin"):
+        return redirect(url_for("admin_bp.admin_login"))
+    return redirect(url_for("front_bp.login", next=request.path))
+
+
+@jwt.expired_token_loader
+def expired_token_callback(jwt_header, jwt_payload):
+    return _jwt_error_response("Token has expired. Please sign in again.", 401)
+
+
+@jwt.invalid_token_loader
+def invalid_token_callback(error):
+    return _jwt_error_response("Invalid authentication token.", 401)
+
+
+@jwt.unauthorized_loader
+def missing_token_callback(error):
+    return _jwt_error_response("Authentication token is required.", 401)
+
+
+@jwt.revoked_token_loader
+def revoked_token_callback(jwt_header, jwt_payload):
+    return _jwt_error_response("Token has been revoked. Please sign in again.", 401)
 
 
 @app.context_processor
@@ -42,6 +82,7 @@ def inject_site_settings():
 
 app.register_blueprint(front_bp, url_prefix='/')
 
+csrf.exempt(api_bp)
 app.register_blueprint(api_bp, url_prefix='/api')
 
 app.register_blueprint(admin_bp, url_prefix='/admin')

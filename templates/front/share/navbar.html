@@ -27,6 +27,60 @@
             {{ cart_count if cart_count and cart_count > 0 else 0 }}
           </span>
         </a>
+
+        <!-- Customer Account Dropdown -->
+        <div class="dropdown">
+          <button class="navbar-icon-btn" type="button" id="navUserBtn" data-bs-toggle="dropdown"
+                  aria-expanded="false" title="{{ current_customer.name if current_customer else 'Account' }}"
+                  style="{{ 'border-color: var(--neon); color: var(--neon);' if current_customer else '' }}">
+            <i class="fa {{ 'fa-user-check' if current_customer else 'fa-user' }}"></i>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 mt-2" aria-labelledby="navUserBtn"
+              style="min-width: 210px; border-radius: 12px; padding: 0.5rem;">
+            {% if current_customer %}
+            <li class="px-3 py-2 border-bottom mb-1">
+              <div class="d-flex align-items-center justify-content-between gap-2">
+                <div class="fw-bold text-truncate" style="font-size: 0.88rem; color: #0f172a;">{{ current_customer.name }}</div>
+                {% if current_customer.role == 'admin' %}
+                <span style="padding:0.12rem 0.5rem;border-radius:999px;font-size:0.68rem;font-weight:700;background:rgba(37,99,235,0.14);color:#2563eb;">Admin</span>
+                {% endif %}
+              </div>
+              <div class="text-muted text-truncate" style="font-size: 0.76rem;">{{ current_customer.email }}</div>
+            </li>
+            {% if current_customer.role == 'admin' %}
+            <li>
+              <a class="dropdown-item rounded-2 py-2 fw-semibold" href="{{ url_for('admin_bp.admin_dashboard') }}" style="font-size: 0.86rem; color: #2563eb;">
+                <i class="fa fa-shield-halved me-2"></i> Admin Dashboard
+              </a>
+            </li>
+            {% endif %}
+            <li>
+              <a class="dropdown-item rounded-2 py-2" href="{{ url_for('front_bp.my_orders') }}" style="font-size: 0.86rem;">
+                <i class="fa fa-box-open me-2 text-primary"></i> My Orders
+              </a>
+            </li>
+            <li>
+              <a class="dropdown-item rounded-2 py-2 text-danger" href="{{ url_for('front_bp.logout') }}" style="font-size: 0.86rem;">
+                <i class="fa fa-right-from-bracket me-2"></i> Sign Out
+              </a>
+            </li>
+            {% else %}
+            <li class="px-3 py-2 border-bottom mb-1">
+              <div class="fw-semibold" style="font-size: 0.82rem; color: #64748b;">Welcome, Guest</div>
+            </li>
+            <li>
+              <a class="dropdown-item rounded-2 py-2" href="{{ url_for('front_bp.login') }}" style="font-size: 0.86rem;">
+                <i class="fa fa-right-to-bracket me-2 text-primary"></i> Sign In
+              </a>
+            </li>
+            <li>
+              <a class="dropdown-item rounded-2 py-2" href="{{ url_for('front_bp.register') }}" style="font-size: 0.86rem;">
+                <i class="fa fa-user-plus me-2 text-success"></i> Register Account
+              </a>
+            </li>
+            {% endif %}
+          </ul>
+        </div>
       </div>
     </div>
   </div>

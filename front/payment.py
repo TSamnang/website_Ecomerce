@@ -1,13 +1,16 @@
 from front import front_bp
-from flask import render_template, request, redirect, url_for, current_app
+from flask import render_template, request, redirect, url_for, current_app, jsonify, session
+from datetime import datetime
 import json
 import os
 from extensions import db
-from models import Product, Order, OrderItem, OrderStatusHistory
-from helper import calc_totals
+from models import Product, Order, OrderItem, OrderStatusHistory, SiteSetting
+from helper import calc_totals, customer_login_required
+from bakong_service import generate_khqr_payment, verify_khqr_payment
 
 
 @front_bp.route('/payment', methods=['GET', 'POST'])
+@customer_login_required
 def payment():
     cart_list = request.cookies.get('cart_list')
     try:
@@ -24,7 +27,26 @@ def payment():
     address = (request.form.get('address') or '').strip()
     city = (request.form.get('city') or '').strip()
     zip_code = (request.form.get('zip') or '').strip()
-    payment_method = (request.form.get('payment_method') or 'KHQR').strip()
+    payment_method = 'KHQR'
+
+    khqr_data = None
+    if payment_method == 'KHQR' and total > 0:
+        try:
+            site = SiteSetting.get_settings()
+            store_name = site.store_name if site else "TechNova"
+        except Exception:
+            store_name = "TechNova"
+
+        bill_number = f"INV-{datetime.now().strftime('%y%m%d%H%M%S')}"
+        khqr_data = generate_khqr_payment(
+            amount_usd=total,
+            bill_number=bill_number,
+            store_name=store_name,
+        )
+        if khqr_data.get("md5"):
+            session["pending_khqr_md5"] = khqr_data["md5"]
+    else:
+        session.pop("pending_khqr_md5", None)
 
     return render_template(
         'front/payment.html',
@@ -37,25 +59,38 @@ def payment():
         city=city,
         zip_code=zip_code,
         payment_method=payment_method,
+        khqr=khqr_data,
     )
 
 
+@front_bp.post('/api/bakong/check-payment')
+@customer_login_required
+def check_bakong_payment():
+    payload = request.get_json(silent=True) or request.form
+    md5_hash = (payload.get('md5') or session.get('pending_khqr_md5') or '').strip()
+    result = verify_khqr_payment(md5_hash)
+    return jsonify(result)
+
+
 @front_bp.route('/complete_order', methods=['GET', 'POST'])
+@customer_login_required
 def complete_order():
     import requests
     from dotenv import load_dotenv
 
     fname = (request.form.get('fname') or request.args.get('fname', '')).strip()
     lname = (request.form.get('lname') or request.args.get('lname', '')).strip()
-    email = (request.form.get('email') or request.args.get('email', '')).strip()
+    email = (request.form.get('email') or request.args.get('email') or session.get('customer_email') or '').strip()
     phone = (request.form.get('phone') or request.args.get('phone', '')).strip()
     address = (request.form.get('address') or request.args.get('address', '')).strip()
     city = (request.form.get('city') or request.args.get('city', '')).strip()
     zip_code = (request.form.get('zip') or request.args.get('zip', '')).strip()
-    payment_method = (
-        request.form.get('payment_method')
-        or request.args.get('payment_method', 'KHQR')
-    ).strip() or 'KHQR'
+    payment_method = 'KHQR'
+    khqr_md5 = (
+        request.form.get('khqr_md5')
+        or session.get('pending_khqr_md5')
+        or ''
+    ).strip() or None
 
     # Load cart from cookies
     raw_cookie = request.cookies.get('cart_list')
@@ -93,7 +128,19 @@ def complete_order():
 
     customer_name = f"{fname} {lname}".strip() or "Guest Customer"
 
-    # Persist real Order + OrderItems + initial status timeline & deduct inventory
+    # Server-side Bakong KHQR verification if MD5 & token are present
+    initial_payment_status = "pending"
+    initial_order_status = "pending"
+    timeline_note = f"Order placed online via {payment_method}"
+
+    if payment_method == "KHQR" and khqr_md5:
+        verify_res = verify_khqr_payment(khqr_md5)
+        if verify_res.get("paid"):
+            initial_payment_status = "paid"
+            initial_order_status = "confirmed"
+            timeline_note = f"Paid & verified automatically via Bakong KHQR (MD5: {khqr_md5[:10]}...)"
+
+    # Persist Order + OrderItems + initial status timeline & deduct inventory
     order = Order(
         order_number="TEMP",
         customer_name=customer_name,
@@ -107,8 +154,9 @@ def complete_order():
         shipping_fee=shipping_fee,
         total=total,
         payment_method=payment_method,
-        payment_status="pending",
-        status="pending",
+        payment_status=initial_payment_status,
+        khqr_md5=khqr_md5,
+        status=initial_order_status,
         stock_deducted=True,
     )
     db.session.add(order)
@@ -128,7 +176,6 @@ def complete_order():
                 line_total=line_total,
             )
         )
-        # Deduct product stock safely
         product.stock = max(0, (product.stock or 0) - qty)
         cart_items_text.append(f"  • {product.name} (x{qty}) - ${line_total:.2f}")
 
@@ -136,12 +183,13 @@ def complete_order():
         OrderStatusHistory(
             order_id=order.id,
             from_status=None,
-            to_status="pending",
-            note=f"Order placed online via {payment_method}",
-            changed_by="Customer",
+            to_status=initial_order_status,
+            note=timeline_note,
+            changed_by="Bakong KHQR" if initial_payment_status == "paid" else "Customer",
         )
     )
     db.session.commit()
+    session.pop("pending_khqr_md5", None)
 
     cart_text = "\n".join(cart_items_text) if cart_items_text else "  No items"
 
@@ -163,7 +211,7 @@ def complete_order():
         lines.extend([
             f"📍 Address: {address}",
             f"🏙 City: {city} {zip_code}".strip(),
-            f"💳 Payment: {payment_method}",
+            f"💳 Payment: {payment_method} ({initial_payment_status.upper()})",
             f"🧺 Items:\n{cart_text}",
             f"💰 Total: ${total:.2f}",
         ])
@@ -187,6 +235,7 @@ def complete_order():
 
 
 @front_bp.get('/order-success/<order_number>')
+@customer_login_required
 def order_success(order_number):
     order = Order.query.filter_by(order_number=order_number).first()
     if not order:
